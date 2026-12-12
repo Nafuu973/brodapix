@@ -12,8 +12,10 @@ RACINE = Path(__file__).resolve().parent.parent
 TAILLE_MAX = 12 * 1024 * 1024
 LICENCES = ("LICENSE-ZigZag", "NOTICE-ZigZag", "THIRD-PARTY-NOTICES-ZigZag.md")
 SECRETS = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{32,}")
+SITE = "https://nafuu973.github.io/brodapix/"
+RELS_OK = ("icon", "apple-touch-icon", "manifest", "canonical")
 LIENS_OK = re.compile(r"https://(www\.instagram\.com|wa\.me|api\.whatsapp\.com|pay\.lydia-app\.com)/")
-BALISES_INTERDITES = ("iframe", "object", "embed", "form", "link", "base", "frame")
+BALISES_INTERDITES = ("iframe", "object", "embed", "form", "base", "frame")
 
 
 def empreinte(texte):
@@ -71,8 +73,15 @@ def verifier(html):
             erreurs.append("lien target= sans rel=noopener")
         if re.search(r'href\s*=\s*["\']https?:', tag, re.I) and not LIENS_OK.match(re.search(r'href\s*=\s*["\']([^"\']*)', tag, re.I).group(1)):
             erreurs.append("lien externe : " + tag[:80])
-    if re.search(r'(?:src|action)\s*=\s*["\']https?:', balisage, re.I) or re.search(r'<(?!a\s)[^>]*\shref\s*=\s*["\']https?:', balisage, re.I):
+    if re.search(r'(?:src|action)\s*=\s*["\']https?:', balisage, re.I) or re.search(r'<(?!a\s|link\s)[^>]*\shref\s*=\s*["\']https?:', balisage, re.I):
         erreurs.append("ressource externe dans le balisage")
+    for tag in re.findall(r"<link\s[^>]*>", balisage, re.I):
+        rel = re.search(r'rel\s*=\s*["\']([^"\']*)', tag, re.I)
+        href = re.search(r'href\s*=\s*["\']([^"\']*)', tag, re.I)
+        if not rel or rel.group(1).lower() not in RELS_OK or not href:
+            erreurs.append("balise <link> non autorisée : " + tag[:80])
+        elif re.match(r"[a-z]+:", href.group(1), re.I) and not href.group(1).startswith(SITE):
+            erreurs.append("<link> vers un autre site : " + href.group(1)[:80])
     # on ignore les gros blocs base64 (polices, WebAssembly) pour la recherche de secrets
     if SECRETS.search(re.sub(r"[A-Za-z0-9+/=]{2000,}", "", html)):
         erreurs.append("motif ressemblant à un secret")
@@ -83,6 +92,14 @@ def main(argv):
     fichier = Path(argv[1]) if len(argv) > 1 else RACINE / "index.html"
     erreurs = verifier(fichier.read_text(encoding="utf-8"))
     dossier = fichier.resolve().parent
+    for m in re.finditer(r'<link\s[^>]*href\s*=\s*["\']([^"\'#?]+)', sans_blocs(fichier.read_text(encoding="utf-8")), re.I):
+        h = m.group(1)
+        h = h[len(SITE):] if h.startswith(SITE) else h
+        if h and not re.match(r"[a-z]+:", h, re.I) and not (dossier / h).is_file():
+            erreurs.append("fichier référencé introuvable : " + h)
+    og = re.search(r'property="og:image" content="([^"]+)"', fichier.read_text(encoding="utf-8"))
+    if og and og.group(1).startswith(SITE) and not (dossier / og.group(1)[len(SITE):]).is_file():
+        erreurs.append("image de partage introuvable : " + og.group(1))
     if len(argv) <= 1:
         for nom in LICENCES:
             if not (dossier / nom).is_file():
