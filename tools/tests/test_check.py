@@ -46,6 +46,10 @@ class TestCheck(unittest.TestCase):
         self.assertIn("lien target= sans rel=noopener", e)
         self.assertTrue(any(x.startswith("lien externe") for x in e))
 
+    def test_lien_instagram_autorise(self):
+        e = check.verifier(page(corps='<a href="https://www.instagram.com/nafuu.raw/" target="_blank" rel="noopener noreferrer">x</a>'))
+        self.assertEqual(e, [])
+
     def test_balise_interdite(self):
         self.assertIn("balise interdite : <iframe>", check.verifier(page(corps='<iframe src="x"></iframe>')))
 
