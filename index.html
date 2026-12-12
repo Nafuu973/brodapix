@@ -886,6 +886,11 @@ const ENGINE = (() => {
 
 
   // ---------- API haut niveau (worker ou fil principal) ----------
+  function featureWidth(mask,W,H,res){
+    const n=W*H, inside=distTo(mask.map(v=>1-v),W,H), sk=thin(mask,W,H), ws=[];
+    for(let i=0;i<n;i++) if(sk[i]) ws.push((2*inside[i]-1)/res);
+    if(ws.length<20) return 0; ws.sort((a,b)=>a-b); return ws[Math.floor(ws.length*0.1)];
+  }
   function analyse(a){ // a: {src,res,mode,k,bgmode,minArea,contrast,thick}
     const {src,res}=a, W=src.width, H=src.height;
     if(a.mode==="line"){
@@ -897,7 +902,15 @@ const ENGINE = (() => {
     let lb=modeFilter(q.labels,W,H); lb=modeFilter(lb,W,H); removeSmall(lb,W,H,Math.round(a.minArea*res*res));
     const area=new Map(); for(const v of lb) if(v>=0) area.set(v,(area.get(v)||0)+1);
     const colors=q.colors.map((c,i)=>({i,pec:c.pec,on:true,area:area.get(i)||0})).filter(c=>c.area>0).sort((x,y)=>y.area-x.area);
-    return {W,H,labels:lb,lines:null,colors};
+    const m=new Uint8Array(W*H); for(let i=0;i<m.length;i++) m[i]=q.labels[i]>=0?1:0;   // avant filtrage : on mesure aussi ce que le filtre efface
+    // trous du motif (texte ou motifs en réserve dans un aplat) : fond non relié au bord
+    const seen=new Uint8Array(W*H), qq=[]; for(let x=0;x<W;x++){qq.push(x,(H-1)*W+x);} for(let y=0;y<H;y++){qq.push(y*W,y*W+W-1);}
+    for(const s of qq) if(!m[s]) seen[s]=1;
+    for(let h=0;h<qq.length;h++){ const s=qq[h]; if(m[s]) continue; const x=s%W, y=(s-x)/W;
+      for(const t of [x>0?s-1:-1,x<W-1?s+1:-1,y>0?s-W:-1,y<H-1?s+W:-1]) if(t>=0&&!m[t]&&!seen[t]){seen[t]=1;qq.push(t);} }
+    const hole=new Uint8Array(W*H); let hc=0; for(let i=0;i<hole.length;i++) if(!m[i]&&!seen[i]){hole[i]=1;hc++;}
+    let fw=featureWidth(m,W,H,res); if(hc>W*H*0.0003){ const fh=featureWidth(hole,W,H,res); if(fh>0&&(fw===0||fh<fw)) fw=fh; }
+    return {W,H,labels:lb,lines:null,colors,fw10:fw};
   }
   function build(b){ // b: {labels,W,H,res,colors,lines,fabric,angle,outline,satinMax,triple,hoop}
     const P=plan(b.labels,b.W,b.H,b.res,b.colors,{fabric:b.fabric,angle:b.angle,outline:b.lines?false:b.outline,satinMax:b.satinMax});
@@ -2061,15 +2074,31 @@ async function analyse(){
   busy(true,line?'Lecture du trait…':'Réduction des couleurs…');
   try{
     const keepPec=line&&S.lines&&S.colors[0]?S.colors[0].pec:20;
-    const r=await run('analyse',{src:{width:W,height:H,data:src.data},res,mode:line?'line':'flat',k:+$('k').value,bgmode:$('bgmode').value,minArea:+$('minA').value,contrast:+$('ct').value/100,thick:+$('tk').value,linePec:keepPec});
+    const r=await run('analyse',{src:{width:W,height:H,data:src.data},res,mode:line?'line':'flat',k:S.autoK?8:+$('k').value,bgmode:$('bgmode').value,minArea:+$('minA').value,contrast:+$('ct').value/100,thick:+$('tk').value,linePec:keepPec});
     if(job!==S.jobA)return;
     Object.assign(S,{res,W:r.W,H:r.H,labels:r.labels,lines:r.lines,strokes:r.strokes||null,colors:r.colors});
-    if(line){ // taille idéale : trait ≈ 2,4 mm (satin net) ; sinon avertissement
-      const cur=+$('wmm').value, mw=r.medW||0, [hw,hh]=E.HOOPS[$('hoop').value], aspect=S.img.height/S.img.width;
-      const maxFit=Math.floor(Math.min(hw-6,(hh-6)/aspect,254)), ideal=mw>0?Math.round(cur*2.4/mw):cur, target=Math.max(40,Math.min(ideal,maxFit));
-      if(S.autoSize){ S.autoSize=false; if(mw>0&&Math.abs(target-cur)/cur>0.12){ $('wmm').value=target; S.sizeNote=target>=ideal?'Largeur réglée à '+target+' mm : le trait ressort net (≈ 2,4 mm).':'Largeur réglée à '+target+' mm, le maximum du cadre. Le dessin est très fin : le trait ne fait que '+fmt(cur*0+mw*target/cur,1)+' mm.'; S.analysing=false; return analyse(); } }
-      const rec=mw>0?Math.round(cur*2.4/mw):0; S.thinWarn=mw>0&&mw<1.4&&!S.sizeNote?'Le trait mesure '+fmt(mw,1)+' mm : les boucles serrées peuvent se refermer.'+(rec<=maxFit?' Largeur conseillée : '+rec+' mm ou plus.':' Prends un cadre plus grand ou une image à trait plus épais.'):'';
-    } else S.thinWarn='';
+    if(!line&&S.autoK){ // nombre de couleurs : on garde celles qui comptent (au moins 0,5 % du motif)
+      S.autoK=false; const tot=r.colors.reduce((s,c)=>s+c.area,0)||1, keep=r.colors.filter(c=>c.area/tot>=0.005).length;
+      const photo=keep>=7, kk=photo?6:Math.max(2,Math.min(8,keep));
+      if(photo){ $('sm').value=0.3; $('sm').dispatchEvent(new Event('input')); $('minA').value=3; $('minA').dispatchEvent(new Event('input')); S.sizeNote='Image très nuancée (photo ou dégradés) : rendue en 6 couleurs, façon affiche. Les photos donnent rarement un beau résultat en broderie.'; }
+      $('k').value=kk; $('k').dispatchEvent(new Event('input'));
+      if(kk!==8){ S.analysing=false; return analyse(); }
+    }
+    const [hwL,hhL]=E.HOOPS['260x160'], aspect=S.img.height/S.img.width, cur=+$('wmm').value;
+    const mw=(line?r.medW:r.fw10)||0, goal=line?2.4:1.4;
+    const fitIn=k=>{const [hw,hh]=E.HOOPS[k]; return Math.floor(Math.min(hw-6,(hh-6)/aspect,254));};
+    const maxFit=Math.max(fitIn('100x100'),fitIn('150x150'),fitIn('260x160'));
+    const ideal=mw>0?Math.round(cur*goal/mw):cur;
+    if(S.autoSize){ // première passe : taille et cadre choisis pour que les plus petits détails ressortent
+      S.autoSize=false; const target=Math.max(line?40:30,Math.min(line?ideal:Math.min(Math.max(ideal,cur),Math.round(cur*1.6)),maxFit));
+      const hoop=['100x100','150x150','260x160'].find(k=>fitIn(k)>=target)||'260x160', changed=Math.abs(target-cur)/cur>0.1||$('hoop').value!==hoop;
+      if(mw>0&&changed){
+        $('wmm').value=Math.min(target,fitIn(hoop)); $('hoop').value=hoop;
+        S.sizeNote=(S.sizeNote?S.sizeNote+' ':'')+(Math.abs(target-cur)/cur<=0.1?'Cadre '+hoop.replace('x',' × ')+' choisi pour ce motif.':target>=ideal?'Taille réglée à '+$('wmm').value+' mm, cadre '+hoop.replace('x',' × ')+' : les plus petits détails ressortent nettement.':'Taille agrandie à '+$('wmm').value+' mm, cadre '+hoop.replace('x',' × ')+', autant que raisonnable. Les plus petits détails (texte fin, filets) ne font que '+fmt(mw*target/cur,1)+' mm : ils risquent d’être mal brodés.');
+        S.analysing=false; return analyse(); }
+    }
+    const rec=mw>0?Math.round(cur*goal/mw):0, low=line?1.4:0.9;
+    S.thinWarn=mw>0&&mw<low&&!S.sizeNote?'Les plus petits détails font '+fmt(mw,1)+' mm : ils risquent d’être mal brodés.'+(rec<=maxFit?' Largeur conseillée : '+rec+' mm ou plus.':' Prends une image plus simple ou à trait plus épais.'):'';
     S.analysing=false; await stitch(true);
   }catch(e){ if(job===S.jobA){S.analysing=false;fail(e);} }
 }
@@ -2088,6 +2117,13 @@ async function stitch(force){
     if(job!==S.jobS||S.analysing)return;
     if(!r){ busy(true,'Calcul des points…'); r=await run('build',{labels:S.labels,W:S.W,H:S.H,res:S.res,colors:S.colors,lines:S.lines,fabric:FAB[$('fabric').value][1],angle:+$('ang').value,outline:true,satinMax:5,triple:$('triple').checked,hoop:$('hoop').value}); }
     if(job!==S.jobS||S.analysing)return;
+    const setv=(id,v)=>{ $(id).value=v; $(id).dispatchEvent(new Event('input')); };
+    if(S.retry){ const was=S.retry; S.retry=null;
+      if(r.chk&&r.chk.alerts.length>=was.n){ setv('sm',was.sm); setv('minA',was.minA); S.tries=9; S.analysing=false; return analyse(); }
+      if(r.chk) S.sizeNote=(S.sizeNote?S.sizeNote+' ':'')+'Le motif a été légèrement simplifié pour éviter des défauts de couture.'; }
+    if(S.engine==='zz'&&r.chk&&r.chk.alerts.length&&S.tries<2){ // risque réel : on simplifie un peu et on garde le meilleur essai
+      S.tries++; S.retry={sm:$('sm').value,minA:$('minA').value,n:r.chk.alerts.length};
+      setv('sm',Math.min(0.5,+$('sm').value+0.1).toFixed(2)); setv('minA',Math.min(8,+$('minA').value*2)); S.analysing=false; return analyse(); }
     Object.assign(S,{blocks:r.blocks,cmds:r.cmds,chk:r.chk,warn:r.warnings,confirm:false});
     if(S.chk){ S.chk.tips=[...(S.thinWarn?[S.thinWarn]:[]),...(S.sizeNote?[S.sizeNote]:[]),...(S.chk.tips||[])]; }
     buildCache(); S.shown=S.nStitch; $('scrub').max=S.nStitch; $('scrub').value=S.nStitch;
@@ -2242,7 +2278,7 @@ async function load(file){
   const m=Math.max(bmp.width,bmp.height);
   if(m>2400){const k=2400/m,c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);S.img=c;} else S.img=bmp;
   const md=guess(S.img); setMode(md); $('modeHint').textContent=md==='line'?'Détecté : dessin en noir et blanc.':'Détecté : image en couleur.';
-  S.autoSize=md==='line'; S.sizeNote=''; S.lines=null; S.zoom=1;S.panX=0;S.panY=0; $('sampleNote').textContent='Image : '+file.name.slice(0,60)+'. Pince ou glisse sur l’aperçu pour zoomer.';
+  $('wmm').value=80; $('hoop').value='150x150'; $('sm').value=0.15; $('minA').value=1.5; for(const i of ['sm','minA'])$(i).dispatchEvent(new Event('input')); S.autoSize=true; S.autoK=md!=='line'; S.tries=0; S.sizeNote=''; S.lines=null; S.zoom=1;S.panX=0;S.panY=0; $('sampleNote').textContent='Image : '+file.name.slice(0,60)+'. Pince ou glisse sur l’aperçu pour zoomer.';
   S.view='fil'; document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view==='fil'));
   msg('Toujours un essai sur une chute du même tissu, avec le même stabilisateur.'); analyse();
 }
