@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-7dKNoyWJrOuTOuLoelO0kBp9vL6vxf2UktyegQg1/Ro=' 'sha256-nR6CV1XSgAQAyCi9pB1To4asVZ5syU0J9wg0omexS/Y=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-Kh9Wd2epr0L0UO/F0A54WkdItDBXgZnh+nQcK7mALSY=' 'sha256-9YZEq6tv/JAB/P01kKAEYMftJLmnINbqsv5fUsM2ks4=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Dépose un dessin ou une photo : Brodapix prépare les formes et crée le fichier .PES pour ta Brother. Gratuit, sans compte, dans ton navigateur.">
@@ -349,6 +349,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
       <label>Largeur de l’image (mm)<span class="inline"><input type="number" id="wmm" min="10" max="254" step="1" value="80" inputmode="numeric"><button class="btn nw" id="fitHoop" type="button">Ajuster au cadre</button></span><span class="h" id="hmm">Hauteur : –</span></label>
       <label>Cadre<select id="hoop"><option value="100x100">100 × 100</option><option value="150x150" selected>150 × 150</option><option value="260x160">260 × 160</option></select></label>
       <label>Tissu<select id="fabric"></select><span class="h" id="stab"></span></label>
+      <label>Densité des points<select id="dens"><option value="0.5">Aérée : légère et souple</option><option value="0.4" selected>Normale : recommandée</option><option value="0.3">Serrée : très couvrante, épaisse</option></select><span class="h">Trop serré = pièce épaisse et fil qui casse. Sur jersey, reste en normale ou aérée.</span></label>
       <label><span>Angle du remplissage : <output id="angOut">45</output>°</span><input type="range" id="ang" min="0" max="175" step="5" value="45"></label>
       <label class="chk ln"><input type="checkbox" id="triple" checked>Trait fin en triple point (plus visible)</label>
     </div>
@@ -386,7 +387,9 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
     <div class="box"><h3>Bouts de fil qui s’accrochent</h3>
       <p class="m0">Sur un tissu qui peluche (jersey, molleton), les fils coupés peuvent se faire coudre par les points suivants. Brodapix relie déjà les traits proches pour limiter les coupes. Tu peux monter « Relier les traits proches » dans les réglages avancés. Sur la machine, laisse la coupe automatique activée et ajoute un film hydrosoluble sur le dessus.</p></div>
     <div class="box wide"><h3>Avant la vraie pièce</h3>
-      <p class="m0">Fais toujours un essai sur une chute du même tissu, avec le même stabilisateur et la même aiguille. Reste près de la machine pendant la broderie. Brodapix est un outil fait maison&nbsp;: le fichier n’a pas été testé pour chaque image.</p></div>
+      <p class="m0">Fais toujours un essai sur une chute du même tissu, avec le même stabilisateur et la même aiguille. Reste près de la machine pendant la broderie. Brodapix est un outil fait maison&nbsp;: le fichier n’a pas été testé pour chaque image.</p>
+      <p>Ne redimensionne pas le motif sur la machine : les points seraient déplacés sans recalcul, donc trop serrés ou trop espacés. Change la largeur ici, puis télécharge à nouveau le .PES.</p>
+      <p class="m0">Si le fil casse ou fait des boucles : aiguille neuve à pointe boule, fil neuf bien enfilé, vitesse réduite, tissu bien tendu dans le cadre.</p></div>
   </div>
 </div></section>
 
@@ -1125,11 +1128,21 @@ const VECTOR = (() => {
   function shapesFromLabels(labels, W, H, colors, o) {
     const act = colors.filter(c => c.on), res = [];
     const inSet = new Uint8Array(colors.length + 8); // par index d'étiquette
+    const r = o.ovPx | 0; // recouvrement voulu entre deux couleurs voisines (px) : 0 = formes empilées
     for (let k = 0; k < act.length; k++) {
-      inSet.fill(0); for (let j = k; j < act.length; j++) inSet[act[j].i] = 1;
-      const m = new Uint8Array(W * H); let n = 0;
+      inSet.fill(0); if (r > 0) inSet[act[k].i] = 1; else for (let j = k; j < act.length; j++) inSet[act[j].i] = 1;
+      let m = new Uint8Array(W * H), n = 0;
       for (let i = 0; i < m.length; i++) { const v = labels[i]; if (v >= 0 && inSet[v]) { m[i] = 1; n++; } }
       if (!n) continue;
+      if (r > 0) { // dilatation séparable : chaque couleur déborde de r px sur sa voisine, pas plus
+        for (const dir of [1, W]) {
+          const t = new Uint8Array(W * H), lim = dir === 1 ? W : H, step = dir === 1 ? 1 : W;
+          for (let y = 0; y < (dir === 1 ? H : W); y++) { const base = dir === 1 ? y * W : y;
+            for (let x = 0; x < lim; x++) { if (!m[base + x * step]) continue;
+              for (let d = -r; d <= r; d++) { const X = x + d; if (X >= 0 && X < lim) t[base + X * step] = 1; } } }
+          m = t;
+        }
+      }
       const rings = trace(m, W, H, o); if (rings.length) res.push({ pec: act[k].pec, rings });
     }
     return res;
@@ -1177,7 +1190,7 @@ const VECTOR = (() => {
   }
   // a : {labels,W,H,res,colors:[{i,pec,on}],strokes:[{pts(mm),w}]|null,sigmaMm,minArea}
   function vectorize(a) {
-    const o = { sigma: Math.max(0.5, a.sigmaMm * a.res), eps: Math.max(0.25, 0.06 * a.res), minPx: Math.max(4, Math.round(a.minArea * a.res * a.res * 0.5)) };
+    const o = { sigma: Math.max(0.5, a.sigmaMm * a.res), eps: Math.max(0.25, 0.06 * a.res), minPx: Math.max(4, Math.round(a.minArea * a.res * a.res * 0.5)), ovPx: Math.max(1, Math.round(0.3 * a.res)) };
     const shapes = shapesFromLabels(a.labels, a.W, a.H, a.colors, o), strokes = [];
     const c0 = a.colors[0];
     if (a.strokes && c0 && c0.on) for (const s of chain(a.strokes.map(s => ({ w: s.w, pts: s.pts.map(p => [p[0] * a.res, p[1] * a.res]) })), (a.joinMm || 0) * a.res)) strokes.push({ pec: c0.pec, w: s.w, pts: s.pts });
@@ -2044,19 +2057,20 @@ async function boot(b64) {
 const kindOf = (k, triple) => k === 'run' ? { kind: 'run', repeats: triple ? 3 : 1 } : { kind: k };
 function plan(a) {
   studio.clear();
-  studio.set_settings(JSON.stringify({ fabric: a.fabric, hoop: a.hoop, name: a.name || 'MOTIF' }));
+  studio.set_settings(JSON.stringify({ fabric: a.fabric, hoop: a.hoop, name: a.name || 'MOTIF', remove_overlaps: true }));
   studio.add_svg(a.svg, 0, 0, 0);
   const sh = JSON.parse(studio.shapes()), run = [], sat = [], fill = [];
   for (const s of sh) { if (s.geom === 'stroke') (s.gw < 1.0 ? run : sat).push(s.i); else fill.push(s.i); }
   if (run.length) studio.set_params(run, JSON.stringify(kindOf('run', a.triple)));
-  if (sat.length) studio.set_params(sat, JSON.stringify({ kind: 'satin' }));
-  if (fill.length) studio.set_params(fill, JSON.stringify({ angle: a.angle }));
+  const sp = { ...(a.spacing > 0 ? { spacing: a.spacing } : {}), ...(a.light ? { underlay: false, pull: 0.1 } : {}) };
+  if (sat.length) studio.set_params(sat, JSON.stringify({ kind: 'satin', ...sp }));
+  if (fill.length) studio.set_params(fill, JSON.stringify({ angle: a.angle, ...sp }));
   let p = JSON.parse(studio.plan()), fixed = 0;
   for (let pass = 0; pass < 2; pass++) {   // corrections que ZigZag propose lui-même
     const todo = {};
     for (const it of p.issues) { if (it.shape == null) continue; for (const [pre, kind] of FIX) if (it.message.startsWith(pre)) { (todo[kind] = todo[kind] || new Set()).add(it.shape); break; } }
     const kinds = Object.keys(todo); if (!kinds.length) break;
-    for (const k of kinds) { studio.set_params([...todo[k]], JSON.stringify(kindOf(k, a.triple))); fixed += todo[k].size; }
+    for (const k of kinds) { studio.set_params([...todo[k]], JSON.stringify({ ...kindOf(k, a.triple), ...(k === 'run' ? {} : sp) })); fixed += todo[k].size; }
     p = JSON.parse(studio.plan());
   }
   p.fixed = fixed;
@@ -2089,8 +2103,8 @@ const FAB={standard:['Standard (sergé, jean, écusson)','standard','Déchirable
 'light-woven':['Coton léger (chemise, patchwork)','fin','Déchirable moyen ; thermocollant si le tissu gondole.'],
 'thin-cap':['Casquette souple fine','fin','Déchirable moyen ou thermocollant.'],
 'structured-cap':['Casquette structurée','rigide','Déchirable rigide.'],
-knit:['Maille (jersey, sweat, polaire)','maille','Découpable + aiguille pointe bille ; hydrosoluble dessus pour la polaire.'],
-'performance-knit':['Maille technique (polo, sport)','maille','Découpable léger + aiguille pointe bille.'],
+knit:['Maille (jersey, sweat, polaire)','maille','Découpable (cut-away) ou thermocollant maille, jamais de l’hydrosoluble seul. Aiguille pointe bille 75/11 ; hydrosoluble en plus dessus pour la polaire.'],
+'performance-knit':['Maille technique (polo, sport)','maille','Découpable léger ou thermocollant maille, jamais de l’hydrosoluble seul. Aiguille pointe bille 75/11.'],
 pile:['Éponge, velours, peluche','standard','Hydrosoluble sur le dessus + déchirable dessous.'],
 leather:['Cuir et simili','rigide','Aiguille cuir ; fixer avec du ruban adhésif plutôt que des épingles ; déchirable dessous.']};
 for(const [k,f] of Object.entries(FAB)) $('fabric').insertAdjacentHTML('beforeend',`<option value="${k}">${f[0]}</option>`);
@@ -2099,7 +2113,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let dl=null; try{ window.claude&&claude.use&&claude.use('downloads').then(d=>{dl=d}).catch(()=>{}); }catch{}
 
 // ---- réglages mémorisés (ce navigateur seulement) ----
-const KEEP=['hoop','fabric','k','minA','sm','jn','ang','triple','ct','tk','bgmode','fabricColor'];
+const KEEP=['hoop','fabric','k','minA','sm','jn','dens','ang','triple','ct','tk','bgmode','fabricColor'];
 function saveSettings(){ try{ const o={}; for(const id of KEEP){const e=$(id);o[id]=e.type==='checkbox'?e.checked:e.value;} localStorage.setItem('aldn-broderie',JSON.stringify(o)); }catch{} }
 try{ const o=JSON.parse(localStorage.getItem('aldn-broderie')||'null'); if(o) for(const id of KEEP){ if(!(id in o))continue; const e=$(id); if(e.type==='checkbox')e.checked=!!o[id]; else if([...(e.options||[])].some(x=>x.value===o[id])||e.type==='range') e.value=o[id]; } }catch{}
 const outs={k:'kOut',minA:'minOut',ang:'angOut',ct:'ctOut',tk:'tkOut',sm:'smOut'};
@@ -2165,7 +2179,7 @@ function frIssues(p){
 async function stitchZZ(vec){
   const [hw,hh]=E.HOOPS[$('hoop').value];
   if(ZZ.busy) zzKill(); ZZ.busy=true; let r;
-  try{ r=await zz('plan',{svg:vec.svg,fabric:$('fabric').value,hoop:[hw,hh],angle:+$('ang').value,triple:$('triple').checked,name:safe()}); } finally{ ZZ.busy=false; }
+  try{ r=await zz('plan',{svg:vec.svg,fabric:$('fabric').value,hoop:[hw,hh],angle:+$('ang').value,triple:$('triple').checked,spacing:+$('dens').value,light:S.colors.length>1,name:safe()}); } finally{ ZZ.busy=false; }
   const p=r.p; if(!p.stitches) return {blocks:[],cmds:[],chk:null,warnings:[]};
   const cmds=toCmds(r.pts,r.runs), blocks=p.blocks.filter(b=>b.stitches>0).map(b=>({pec:pecOf(b.color)}));
   const chk=E.check(cmds,blocks,$('hoop').value), t=frIssues(p);
@@ -2209,7 +2223,7 @@ async function analyse(){
     if(!line&&S.autoK){ // nombre de couleurs : on garde celles qui comptent (au moins 0,5 % du motif)
       S.autoK=false; const tot=r.colors.reduce((s,c)=>s+c.area,0)||1, keep=r.colors.filter(c=>c.area/tot>=0.005).length;
       const photo=keep>=7, kk=photo?6:Math.max(2,Math.min(8,keep));
-      if(photo){ $('sm').value=0.3; $('sm').dispatchEvent(new Event('input')); $('minA').value=3; $('minA').dispatchEvent(new Event('input')); S.sizeNote='Image très nuancée (photo ou dégradés) : rendue en 6 couleurs, façon affiche. Les photos donnent rarement un beau résultat en broderie.'; }
+      if(photo){ $('sm').value=0.3; $('sm').dispatchEvent(new Event('input')); $('minA').value=3; $('minA').dispatchEvent(new Event('input')); $('dens').value='0.5'; S.sizeNote='Image très nuancée (photo, dégradés ou illustration très détaillée) : rendue en 6 couleurs, façon affiche, avec des points aérés. Tout le fond est brodé : la pièce reste épaisse et le fil casse plus facilement, surtout sur jersey. Un dessin sur fond uni donne un bien meilleur résultat.'; }
       $('k').value=kk; $('k').dispatchEvent(new Event('input'));
       if(kk!==8){ S.analysing=false; return analyse(); }
     }
@@ -2392,7 +2406,7 @@ function setMode(m){$('mode').value=m;document.body.classList.toggle('m-line',m=
 $('mode').addEventListener('change',()=>{setMode($('mode').value);$('modeHint').textContent='';laterA();});
 let tA=null,tS=null; const laterA=()=>{clearTimeout(tA);clearTimeout(tS);tS=null;tA=setTimeout(()=>{tA=null;analyse();},400);}; const laterS=()=>{ if(tA)return; clearTimeout(tS);tS=setTimeout(()=>{tS=null;stitch();},400);};
 for(const id of ['wmm','bgmode','k','minA','ct','tk']) $(id).addEventListener('change',laterA);
-for(const id of ['fabric','ang','triple','sm','jn']) $(id).addEventListener('change',laterS);
+for(const id of ['fabric','ang','triple','sm','jn','dens']) $(id).addEventListener('change',laterS);
 function fitToHoop(retry){
   if(!S.img){return;} if(!S.chk){status('Aucun point calculé : règle d’abord l’image (fond, sensibilité, couleurs).');return;}
   const [hw,hh]=E.HOOPS[$('hoop').value], w=S.chk.w, h=S.chk.h, m=retry?12:9;
@@ -2413,7 +2427,7 @@ async function load(file){
   const m=Math.max(bmp.width,bmp.height);
   if(m>2400){const k=2400/m,c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);S.img=c;} else S.img=bmp;
   const md=guess(S.img); setMode(md); $('modeHint').textContent=md==='line'?'Détecté : dessin en noir et blanc.':'Détecté : image en couleur.';
-  $('wmm').value=80; $('hoop').value='150x150'; $('sm').value=0.15; $('minA').value=1.5; $('jn').value=3; $('tk').value=1.6; for(const i of ['sm','minA','jn','tk'])$(i).dispatchEvent(new Event('input')); S.autoSize=true; S.autoTk=true; S.autoK=md!=='line'; S.tries=0; S.sizeNote=''; S.lines=null; S.zoom=1;S.panX=0;S.panY=0; $('sampleNote').textContent='Image : '+file.name.slice(0,60)+'. Pince ou glisse sur l’aperçu pour zoomer.';
+  $('wmm').value=80; $('hoop').value='150x150'; $('sm').value=0.15; $('minA').value=1.5; $('jn').value=3; $('dens').value=0.4; $('tk').value=1.6; for(const i of ['sm','minA','jn','tk'])$(i).dispatchEvent(new Event('input')); S.autoSize=true; S.autoTk=true; S.autoK=md!=='line'; S.tries=0; S.sizeNote=''; S.lines=null; S.zoom=1;S.panX=0;S.panY=0; $('sampleNote').textContent='Image : '+file.name.slice(0,60)+'. Pince ou glisse sur l’aperçu pour zoomer.';
   S.view='fil'; document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view==='fil'));
   msg('Toujours un essai sur une chute du même tissu, avec le même stabilisateur.'); analyse();
 }
