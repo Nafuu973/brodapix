@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-7dKNoyWJrOuTOuLoelO0kBp9vL6vxf2UktyegQg1/Ro=' 'sha256-6qcWWRZXq7bM7XqA1Wt8RHMYJ5vnXBwYDXp9l6gc4F4=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-Kh9Wd2epr0L0UO/F0A54WkdItDBXgZnh+nQcK7mALSY=' 'sha256-6qcWWRZXq7bM7XqA1Wt8RHMYJ5vnXBwYDXp9l6gc4F4=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Dépose un dessin ou une photo : Brodapix prépare les formes et crée le fichier .PES pour ta Brother. Gratuit, sans compte, dans ton navigateur.">
@@ -1126,11 +1126,21 @@ const VECTOR = (() => {
   function shapesFromLabels(labels, W, H, colors, o) {
     const act = colors.filter(c => c.on), res = [];
     const inSet = new Uint8Array(colors.length + 8); // par index d'étiquette
+    const r = o.ovPx | 0; // recouvrement voulu entre deux couleurs voisines (px) : 0 = formes empilées
     for (let k = 0; k < act.length; k++) {
-      inSet.fill(0); for (let j = k; j < act.length; j++) inSet[act[j].i] = 1;
-      const m = new Uint8Array(W * H); let n = 0;
+      inSet.fill(0); if (r > 0) inSet[act[k].i] = 1; else for (let j = k; j < act.length; j++) inSet[act[j].i] = 1;
+      let m = new Uint8Array(W * H), n = 0;
       for (let i = 0; i < m.length; i++) { const v = labels[i]; if (v >= 0 && inSet[v]) { m[i] = 1; n++; } }
       if (!n) continue;
+      if (r > 0) { // dilatation séparable : chaque couleur déborde de r px sur sa voisine, pas plus
+        for (const dir of [1, W]) {
+          const t = new Uint8Array(W * H), lim = dir === 1 ? W : H, step = dir === 1 ? 1 : W;
+          for (let y = 0; y < (dir === 1 ? H : W); y++) { const base = dir === 1 ? y * W : y;
+            for (let x = 0; x < lim; x++) { if (!m[base + x * step]) continue;
+              for (let d = -r; d <= r; d++) { const X = x + d; if (X >= 0 && X < lim) t[base + X * step] = 1; } } }
+          m = t;
+        }
+      }
       const rings = trace(m, W, H, o); if (rings.length) res.push({ pec: act[k].pec, rings });
     }
     return res;
@@ -1178,7 +1188,7 @@ const VECTOR = (() => {
   }
   // a : {labels,W,H,res,colors:[{i,pec,on}],strokes:[{pts(mm),w}]|null,sigmaMm,minArea}
   function vectorize(a) {
-    const o = { sigma: Math.max(0.5, a.sigmaMm * a.res), eps: Math.max(0.25, 0.06 * a.res), minPx: Math.max(4, Math.round(a.minArea * a.res * a.res * 0.5)) };
+    const o = { sigma: Math.max(0.5, a.sigmaMm * a.res), eps: Math.max(0.25, 0.06 * a.res), minPx: Math.max(4, Math.round(a.minArea * a.res * a.res * 0.5)), ovPx: Math.max(1, Math.round(0.3 * a.res)) };
     const shapes = shapesFromLabels(a.labels, a.W, a.H, a.colors, o), strokes = [];
     const c0 = a.colors[0];
     if (a.strokes && c0 && c0.on) for (const s of chain(a.strokes.map(s => ({ w: s.w, pts: s.pts.map(p => [p[0] * a.res, p[1] * a.res]) })), (a.joinMm || 0) * a.res)) strokes.push({ pec: c0.pec, w: s.w, pts: s.pts });
