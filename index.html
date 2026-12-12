@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-Kh9Wd2epr0L0UO/F0A54WkdItDBXgZnh+nQcK7mALSY=' 'sha256-6qcWWRZXq7bM7XqA1Wt8RHMYJ5vnXBwYDXp9l6gc4F4=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-Kh9Wd2epr0L0UO/F0A54WkdItDBXgZnh+nQcK7mALSY=' 'sha256-9YZEq6tv/JAB/P01kKAEYMftJLmnINbqsv5fUsM2ks4=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Dépose un dessin ou une photo : Brodapix prépare les formes et crée le fichier .PES pour ta Brother. Gratuit, sans compte, dans ton navigateur.">
@@ -387,7 +387,9 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
     <div class="box"><h3>Bouts de fil qui s’accrochent</h3>
       <p class="m0">Sur un tissu qui peluche (jersey, molleton), les fils coupés peuvent se faire coudre par les points suivants. Brodapix relie déjà les traits proches pour limiter les coupes. Tu peux monter « Relier les traits proches » dans les réglages avancés. Sur la machine, laisse la coupe automatique activée et ajoute un film hydrosoluble sur le dessus.</p></div>
     <div class="box wide"><h3>Avant la vraie pièce</h3>
-      <p class="m0">Fais toujours un essai sur une chute du même tissu, avec le même stabilisateur et la même aiguille. Reste près de la machine pendant la broderie. Brodapix est un outil fait maison&nbsp;: le fichier n’a pas été testé pour chaque image.</p></div>
+      <p class="m0">Fais toujours un essai sur une chute du même tissu, avec le même stabilisateur et la même aiguille. Reste près de la machine pendant la broderie. Brodapix est un outil fait maison&nbsp;: le fichier n’a pas été testé pour chaque image.</p>
+      <p>Ne redimensionne pas le motif sur la machine : les points seraient déplacés sans recalcul, donc trop serrés ou trop espacés. Change la largeur ici, puis télécharge à nouveau le .PES.</p>
+      <p class="m0">Si le fil casse ou fait des boucles : aiguille neuve à pointe boule, fil neuf bien enfilé, vitesse réduite, tissu bien tendu dans le cadre.</p></div>
   </div>
 </div></section>
 
@@ -2101,8 +2103,8 @@ const FAB={standard:['Standard (sergé, jean, écusson)','standard','Déchirable
 'light-woven':['Coton léger (chemise, patchwork)','fin','Déchirable moyen ; thermocollant si le tissu gondole.'],
 'thin-cap':['Casquette souple fine','fin','Déchirable moyen ou thermocollant.'],
 'structured-cap':['Casquette structurée','rigide','Déchirable rigide.'],
-knit:['Maille (jersey, sweat, polaire)','maille','Découpable + aiguille pointe bille ; hydrosoluble dessus pour la polaire.'],
-'performance-knit':['Maille technique (polo, sport)','maille','Découpable léger + aiguille pointe bille.'],
+knit:['Maille (jersey, sweat, polaire)','maille','Découpable (cut-away) ou thermocollant maille, jamais de l’hydrosoluble seul. Aiguille pointe bille 75/11 ; hydrosoluble en plus dessus pour la polaire.'],
+'performance-knit':['Maille technique (polo, sport)','maille','Découpable léger ou thermocollant maille, jamais de l’hydrosoluble seul. Aiguille pointe bille 75/11.'],
 pile:['Éponge, velours, peluche','standard','Hydrosoluble sur le dessus + déchirable dessous.'],
 leather:['Cuir et simili','rigide','Aiguille cuir ; fixer avec du ruban adhésif plutôt que des épingles ; déchirable dessous.']};
 for(const [k,f] of Object.entries(FAB)) $('fabric').insertAdjacentHTML('beforeend',`<option value="${k}">${f[0]}</option>`);
@@ -2221,7 +2223,7 @@ async function analyse(){
     if(!line&&S.autoK){ // nombre de couleurs : on garde celles qui comptent (au moins 0,5 % du motif)
       S.autoK=false; const tot=r.colors.reduce((s,c)=>s+c.area,0)||1, keep=r.colors.filter(c=>c.area/tot>=0.005).length;
       const photo=keep>=7, kk=photo?6:Math.max(2,Math.min(8,keep));
-      if(photo){ $('sm').value=0.3; $('sm').dispatchEvent(new Event('input')); $('minA').value=3; $('minA').dispatchEvent(new Event('input')); $('dens').value='0.5'; S.sizeNote='Image très nuancée (photo ou dégradés) : rendue en 6 couleurs, façon affiche, avec des points aérés. Tout le fond est brodé : la pièce reste épaisse et le fil casse plus facilement, surtout sur jersey. Un dessin sur fond uni donne un bien meilleur résultat.'; }
+      if(photo){ $('sm').value=0.3; $('sm').dispatchEvent(new Event('input')); $('minA').value=3; $('minA').dispatchEvent(new Event('input')); $('dens').value='0.5'; S.sizeNote='Image très nuancée (photo, dégradés ou illustration très détaillée) : rendue en 6 couleurs, façon affiche, avec des points aérés. Tout le fond est brodé : la pièce reste épaisse et le fil casse plus facilement, surtout sur jersey. Un dessin sur fond uni donne un bien meilleur résultat.'; }
       $('k').value=kk; $('k').dispatchEvent(new Event('input'));
       if(kk!==8){ S.analysing=false; return analyse(); }
     }
