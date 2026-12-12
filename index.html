@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KWgIwlKdWdycKdcTXiAVSN+2BDNVWbdtq6DiWIvTfS4=' 'sha256-TN22QzWr67hzJ7GsfGw/7GCyhi0EX0Wj7dbzXzUT938=' 'sha256-+flbeYBd+AhhxcukRUo8YBDofixFowIJLdMv4H+gVz8=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-kmSrs2WUZKN7do7YwbhbxwNWNOoAEjBByV7cDJ3eEWE=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-TN22QzWr67hzJ7GsfGw/7GCyhi0EX0Wj7dbzXzUT938=' 'sha256-+flbeYBd+AhhxcukRUo8YBDofixFowIJLdMv4H+gVz8=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-ThssMUNOWJsTItj3zA7ef1eM/wmwWZJ3fkLSZEZtAjU=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brodapix</title>
@@ -60,8 +60,8 @@ a{color:var(--indigo)}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ba .ba-a{clip-path:inset(0 calc(100% - var(--p)*1%) 0 0)}
 .ba-bar{position:absolute;top:0;bottom:0;left:calc(var(--p)*1%);width:3px;margin-left:-1.5px;background:#fffaf2;box-shadow:0 0 0 1px #0002;pointer-events:none}
-.ba-knob{position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fffaf2;color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 14px #0004;font-size:20px}
-.ba-in{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba-knob{position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fffaf2;color:#2b211a;display:grid;place-items:center;box-shadow:0 4px 14px #0004;font-size:22px;color:#2b211a}
+.ba-in{position:absolute;left:0;bottom:0;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}.ba{cursor:ew-resize;user-select:none;-webkit-user-select:none}.ba img{-webkit-user-drag:none;pointer-events:none}
 .ba-in:focus-visible~.ba-bar .ba-knob{outline:3px solid var(--indigo);outline-offset:2px}
 .ba-l{position:absolute;top:12px;padding:6px 12px;border-radius:999px;background:#2b211acc;color:#fffaf2;font-size:13px;font-weight:600;pointer-events:none}.l1{left:12px}.l2{right:12px}
 .rd-txt h3{font-size:clamp(22px,2.6vw,30px);margin-bottom:14px}
@@ -372,7 +372,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
 (function(){
 document.documentElement.classList.add('js');
 var ba=document.getElementById('ba');
-if(ba){var r=ba.querySelector('input');var f=function(){ba.style.setProperty('--p',r.value)};r.addEventListener('input',f);f();
+if(ba){var r=ba.querySelector('input');var f=function(){ba.style.setProperty('--p',r.value)};r.addEventListener('input',f);f();var dr=false,mv=function(e){var b=ba.getBoundingClientRect();r.value=Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100));f()};ba.addEventListener('pointerdown',function(e){dr=true;try{ba.setPointerCapture(e.pointerId)}catch(x){}mv(e)});ba.addEventListener('pointermove',function(e){if(dr)mv(e)});['pointerup','pointercancel','lostpointercapture'].forEach(function(n){ba.addEventListener(n,function(){dr=false})});
  // petite démo au premier affichage
  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var done=false,o2=new IntersectionObserver(function(e){if(e[0].isIntersecting&&!done){done=true;var t0=null;(function s(t){t0=t0||t;var k=(t-t0)/1400;if(k<1){r.value=50+30*Math.sin(k*Math.PI*2)*(1-k);f();requestAnimationFrame(s)}else{r.value=50;f()}})(performance.now())}},{threshold:.6});o2.observe(ba)}}
 var els=document.querySelectorAll('.rv');
