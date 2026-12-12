@@ -50,6 +50,15 @@ class TestCheck(unittest.TestCase):
         e = check.verifier(page(corps='<a href="https://www.instagram.com/nafuu.raw/" target="_blank" rel="noopener noreferrer">x</a>'))
         self.assertEqual(e, [])
 
+    def test_link_icone_locale_ok(self):
+        self.assertEqual(check.verifier(page(corps='<link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.webmanifest">')), [])
+
+    def test_link_feuille_de_style_refusee(self):
+        self.assertTrue(check.verifier(page(corps='<link rel="stylesheet" href="a.css">')))
+
+    def test_link_icone_externe_refusee(self):
+        self.assertTrue(check.verifier(page(corps='<link rel="icon" href="https://exemple.org/i.png">')))
+
     def test_balise_interdite(self):
         self.assertIn("balise interdite : <iframe>", check.verifier(page(corps='<iframe src="x"></iframe>')))
 
