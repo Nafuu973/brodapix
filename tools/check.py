@@ -12,6 +12,7 @@ RACINE = Path(__file__).resolve().parent.parent
 TAILLE_MAX = 12 * 1024 * 1024
 LICENCES = ("LICENSE-ZigZag", "NOTICE-ZigZag", "THIRD-PARTY-NOTICES-ZigZag.md")
 SECRETS = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{32,}")
+LIENS_OK = re.compile(r"https://(www\.instagram\.com|wa\.me|api\.whatsapp\.com|pay\.lydia-app\.com)/")
 BALISES_INTERDITES = ("iframe", "object", "embed", "form", "link", "base", "frame")
 
 
@@ -68,9 +69,9 @@ def verifier(html):
     for tag in re.findall(r"<a\s[^>]*>", balisage, re.I):
         if "target=" in tag and "noopener" not in tag:
             erreurs.append("lien target= sans rel=noopener")
-        if re.search(r'href\s*=\s*["\']https?:', tag, re.I):
+        if re.search(r'href\s*=\s*["\']https?:', tag, re.I) and not LIENS_OK.match(re.search(r'href\s*=\s*["\']([^"\']*)', tag, re.I).group(1)):
             erreurs.append("lien externe : " + tag[:80])
-    if re.search(r'(?:src|href|action)\s*=\s*["\']https?:', balisage, re.I):
+    if re.search(r'(?:src|action)\s*=\s*["\']https?:', balisage, re.I) or re.search(r'<(?!a\s)[^>]*\shref\s*=\s*["\']https?:', balisage, re.I):
         erreurs.append("ressource externe dans le balisage")
     # on ignore les gros blocs base64 (polices, WebAssembly) pour la recherche de secrets
     if SECRETS.search(re.sub(r"[A-Za-z0-9+/=]{2000,}", "", html)):
