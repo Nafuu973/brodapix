@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TN22QzWr67hzJ7GsfGw/7GCyhi0EX0Wj7dbzXzUT938=' 'sha256-J9WfPQ5bfHMAixrY+4wJQJQeZnGKebtOCIjAvQx1QOI=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-16tLSw0xzV5uIVn44i19LUuOhgTFu6mAcDLv0Ld8j94=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-ivk7+Bw/bb+M/iluq4mOX4ltqLmySM2YjBQb9bSC+mo=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA='; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brodapix</title>
 <meta name="claude:search" content="Brodapix : convertit une image ou un dessin en fichier de broderie .PES pour Brother, avec aplats vectoriels, moteur de points ZigZag, aperçu et simulation">
@@ -76,6 +77,10 @@ a{color:var(--indigo)}
 .foot-in{max-width:1180px;margin:0 auto;padding:36px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;color:var(--mute);font-size:15px}
 @media(max-width:800px){.foot-in{grid-template-columns:minmax(0,1fr)}}
 .foot p{margin:0 0 8px}.foot strong{color:var(--ink);font-family:Fraunces,serif;font-size:20px}
+
+.mt8{margin-top:8px}.mt18{margin-top:18px}.mb12{margin-bottom:12px}.m0{margin:0}.grow{flex:1 1 140px}
+.pl18{padding-left:18px}.pl22{margin:0;padding-left:22px}.nw{white-space:nowrap;padding:0 12px}.tip{color:var(--mute)}
+.up{text-transform:uppercase}.thk{width:22px;height:22px;accent-color:var(--acc)}.appr{color:var(--acc);font-size:12px;font-weight:600}
 .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;padding:18px max(4vw,16px) 56px;max-width:1180px;margin:0 auto}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
@@ -210,7 +215,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
 
   <div class="card">
     <h2>2. Préparer le dessin en aplats</h2>
-    <label style="margin-bottom:12px">Type d’image<select id="mode"><option value="flat">Aplats de couleur (logo, dessin coloré)</option><option value="line">Dessin au trait (encre, tatouage, croquis)</option></select><span class="h" id="modeHint"></span></label>
+    <label class="mb12">Type d’image<select id="mode"><option value="flat">Aplats de couleur (logo, dessin coloré)</option><option value="line">Dessin au trait (encre, tatouage, croquis)</option></select><span class="h" id="modeHint"></span></label>
     <div class="grid">
       <label class="fl">Fond de l’image<select id="bgmode"><option value="all">Couleur du bord, partout</option><option value="edge">Couleur du bord, reliée au bord</option><option value="none">Tout broder</option></select><span class="h">« Partout » enlève aussi les trous de la même couleur.</span></label>
       <label class="fl"><span>Nombre de couleurs : <output id="kOut">5</output></span><input type="range" id="k" min="1" max="12" value="5"></label>
@@ -220,13 +225,13 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
       <label><span>Lissage des contours : <output id="smOut">0,15</output> mm</span><input type="range" id="sm" min="0.05" max="0.5" step="0.05" value="0.15"><span class="h">Plus haut = formes plus arrondies et plus simples.</span></label>
     </div>
     <div class="row"><button class="btn" id="dlSvg" type="button">Enregistrer les aplats (.SVG)</button></div>
-    <p class="note" style="margin-top:8px">Regarde le résultat avec « Aplats vectoriels » sous l’aperçu. Ces formes nettes sont ensuite transformées en points par le moteur ZigZag.</p>
+    <p class="note mt8">Regarde le résultat avec « Aplats vectoriels » sous l’aperçu. Ces formes nettes sont ensuite transformées en points par le moteur ZigZag.</p>
   </div>
 
   <div class="card">
     <h2>3. Broderie</h2>
     <div class="grid">
-      <label>Largeur de l’image (mm)<span class="inline"><input type="number" id="wmm" min="10" max="254" step="1" value="80" inputmode="numeric"><button class="btn" id="fitHoop" type="button" style="white-space:nowrap;padding:0 12px">Ajuster au cadre</button></span><span class="h" id="hmm">Hauteur : –</span></label>
+      <label>Largeur de l’image (mm)<span class="inline"><input type="number" id="wmm" min="10" max="254" step="1" value="80" inputmode="numeric"><button class="btn nw" id="fitHoop" type="button">Ajuster au cadre</button></span><span class="h" id="hmm">Hauteur : –</span></label>
       <label>Cadre<select id="hoop"><option value="100x100">100 × 100</option><option value="150x150" selected>150 × 150</option><option value="260x160">260 × 160</option></select></label>
       <label>Tissu<select id="fabric"></select><span class="h" id="stab"></span></label>
       <label><span>Angle du remplissage : <output id="angOut">45</output>°</span><input type="range" id="ang" min="0" max="175" step="5" value="45"></label>
@@ -245,7 +250,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
   <div class="card">
     <h2>4. Fils Brother</h2>
     <ul class="threads" id="threads"></ul>
-    <p class="note" style="margin-top:8px">Ordre de haut en bas = ordre de couture (flèches pour changer). Décoche pour laisser le tissu apparent. Choisir un fil déjà utilisé fusionne les deux couleurs.</p>
+    <p class="note mt8">Ordre de haut en bas = ordre de couture (flèches pour changer). Décoche pour laisser le tissu apparent. Choisir un fil déjà utilisé fusionne les deux couleurs.</p>
   </div>
 
   <style>
@@ -263,16 +268,16 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
     <table><tbody id="stats"></tbody></table>
     <ul class="alerts" id="alerts" aria-live="polite"></ul>
     <div class="row">
-      <label style="flex:1 1 140px">Nom du fichier (8 caractères)<input type="text" id="fname" value="MOTIF" maxlength="8" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"></label>
+      <label class="grow">Nom du fichier (8 caractères)<input type="text" id="fname" value="MOTIF" maxlength="8" autocapitalize="characters" spellcheck="false" class="up"></label>
       <button class="btn primary" id="dlPes">Télécharger le .PES</button>
       <button class="btn" id="dlPng">Aperçu .PNG</button>
     </div>
-    <p class="note" id="dlMsg" role="status" style="margin-top:8px">Toujours un essai sur une chute du même tissu, avec le même stabilisateur.</p>
+    <p class="note mt8" id="dlMsg" role="status">Toujours un essai sur une chute du même tissu, avec le même stabilisateur.</p>
   </div>
 
   <details class="card">
     <summary>Limites à connaître</summary>
-    <ul class="note" style="padding-left:18px">
+    <ul class="note pl18">
       <li>Le texte d’une image ne devient pas une vraie police de broderie : sous 5 mm de haut, il est illisible.</li>
       <li>Les photos donnent un effet « affiche » à quelques couleurs, pas un portrait réaliste.</li>
       <li>Les traits plus fins que 1 mm à la taille brodée deviennent un point droit (triple), ou disparaissent.</li>
@@ -291,11 +296,11 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
     <div class="box no"><h3>À éviter</h3>
       <ul><li>Photos et dégradés&nbsp;: ils donnent un effet « affiche »</li><li>Texte de moins de 5 mm de haut&nbsp;: il devient illisible</li><li>Traits très fins ou boucles serrées sur une petite pièce</li><li>Images floues ou très compressées</li></ul></div>
   </div>
-  <div class="two" style="margin-top:18px">
+  <div class="two mt18">
     <div class="box"><h3>Sur la machine</h3>
-      <ol style="margin:0;padding-left:22px"><li>Clé USB formatée en FAT32 (une clé USB-C se branche directement sur un iPad ou un téléphone récent).</li><li>Copie le fichier .PES à la racine de la clé, depuis l’app Fichiers.</li><li>Branche la clé sur la 880E, ouvre le motif et vérifie le cadre affiché.</li></ol></div>
+      <ol class="pl22"><li>Clé USB formatée en FAT32 (une clé USB-C se branche directement sur un iPad ou un téléphone récent).</li><li>Copie le fichier .PES à la racine de la clé, depuis l’app Fichiers.</li><li>Branche la clé sur la 880E, ouvre le motif et vérifie le cadre affiché.</li></ol></div>
     <div class="box"><h3>Avant la vraie pièce</h3>
-      <p style="margin:0">Fais toujours un essai sur une chute du même tissu, avec le même stabilisateur et la même aiguille. Reste près de la machine pendant la broderie. Brodapix est un outil fait maison&nbsp;: le fichier n’a pas été testé pour chaque image.</p></div>
+      <p class="m0">Fais toujours un essai sur une chute du même tissu, avec le même stabilisateur et la même aiguille. Reste près de la machine pendant la broderie. Brodapix est un outil fait maison&nbsp;: le fichier n’a pas été testé pour chaque image.</p></div>
   </div>
 </div></section>
 
@@ -410,7 +415,8 @@ const ENGINE = (() => {
       if(c===undefined){const L=lab(D[i*4],D[i*4+1],D[i*4+2]);let b=0,bd=Infinity;for(let j=0;j<C.length;j++){const d=d2(L,C[j]);if(d<bd){bd=d;b=j;}}c=map[b];cache.set(key,c);}
       labels[i]=c;
     }
-    return {labels,colors:uniq.map(p=>({pec:p}))};
+    const de=uniq.map(p=>{let m=0; C.forEach((c,j)=>{ if(map[j]===uniq.indexOf(p)) m=Math.max(m,Math.sqrt(d2(c,PECLAB[p]))); }); return m;});
+    return {labels,colors:uniq.map((p,i)=>({pec:p,de:de[i]}))};
   }
 
   // ---------- étape 3 : nettoyage ----------
@@ -901,7 +907,7 @@ const ENGINE = (() => {
     const bg=detectBackground(src,a.bgmode), q=quantize(src,bg,a.k);
     let lb=modeFilter(q.labels,W,H); lb=modeFilter(lb,W,H); removeSmall(lb,W,H,Math.round(a.minArea*res*res));
     const area=new Map(); for(const v of lb) if(v>=0) area.set(v,(area.get(v)||0)+1);
-    const colors=q.colors.map((c,i)=>({i,pec:c.pec,on:true,area:area.get(i)||0})).filter(c=>c.area>0).sort((x,y)=>y.area-x.area);
+    const colors=q.colors.map((c,i)=>({i,pec:c.pec,de:c.de,on:true,area:area.get(i)||0})).filter(c=>c.area>0).sort((x,y)=>y.area-x.area);
     const m=new Uint8Array(W*H); for(let i=0;i<m.length;i++) m[i]=q.labels[i]>=0?1:0;   // avant filtrage : on mesure aussi ce que le filtre efface
     // trous du motif (texte ou motifs en réserve dans un aplat) : fond non relié au bord
     const seen=new Uint8Array(W*H), qq=[]; for(let x=0;x<W;x++){qq.push(x,(H-1)*W+x);} for(let y=0;y<H;y++){qq.push(y*W,y*W+W-1);}
@@ -2145,8 +2151,9 @@ function buildVecCache(){
 function threads(){
   const tot=S.colors.reduce((a,c)=>a+c.area,0)||1;
   const opts=E.PEC.map((p,i)=>p?`<option value="${i}">${i} · ${p[3]}</option>`:'').join('');
-  $('threads').innerHTML=S.colors.map((c,j)=>`<li><input type="checkbox" data-j="${j}" ${c.on?'checked':''} aria-label="Broder la couleur ${j+1}" style="width:22px;height:22px;accent-color:var(--acc)"><span class="sw" style="background:${rgb(c.pec)}"></span><select data-j="${j}" aria-label="Fil de la couleur ${j+1}">${opts}</select><span class="pct">${S.lines?'':fmt(100*c.area/tot,0)+' %'}</span><span class="mv">${S.colors.length>1?`<button data-up="${j}" aria-label="Coudre plus tôt" ${j?'':'disabled'}>▲</button><button data-dn="${j}" aria-label="Coudre plus tard" ${j<S.colors.length-1?'':'disabled'}>▼</button>`:''}</span></li>`).join('');
+  $('threads').innerHTML=S.colors.map((c,j)=>`<li><input type="checkbox" data-j="${j}" ${c.on?'checked':''} aria-label="Broder la couleur ${j+1}" class="thk"><span class="sw" data-pec="${c.pec}"></span>${c.de>18?`<span class="appr" title="Le fil Brother le plus proche reste assez éloigné de la couleur de l’image">≈</span>`:``}<select data-j="${j}" aria-label="Fil de la couleur ${j+1}">${opts}</select><span class="pct">${S.lines?'':fmt(100*c.area/tot,0)+' %'}</span><span class="mv">${S.colors.length>1?`<button data-up="${j}" aria-label="Coudre plus tôt" ${j?'':'disabled'}>▲</button><button data-dn="${j}" aria-label="Coudre plus tard" ${j<S.colors.length-1?'':'disabled'}>▼</button>`:''}</span></li>`).join('');
   $('threads').querySelectorAll('select').forEach(s=>{s.value=S.colors[+s.dataset.j].pec;});
+  $('threads').querySelectorAll('.sw').forEach(s=>{s.style.background=rgb(+s.dataset.pec);});
 }
 $('threads').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||S.analysing)return; const j=+(b.dataset.up??b.dataset.dn), k=b.dataset.up!=null?j-1:j+1;
@@ -2170,7 +2177,7 @@ function stats(){
   const a=[...S.warn,...k.alerts];
   if(!k.fit)a.unshift(k.best?`Ne tient pas dans le cadre ${hoopTxt(k.hoop)} : prends le ${hoopTxt(k.best)} ou utilise « Ajuster au cadre ».`:'Trop grand pour tous les cadres : réduis la largeur (« Ajuster au cadre »).');
   if(k.stitches>60000)a.push('Plus de 60 000 points : motif très long et rigide. Réduis la taille ou le nombre de couleurs.');
-  $('alerts').innerHTML=(a.length?a.map(t=>`<li class="ko">${esc(t)}</li>`).join(''):'<li class="ok">Aucune alerte.</li>')+(k.tips||[]).map(t=>`<li style="color:var(--mute)">${esc(t)}</li>`).join('')+(k.fit&&k.rotate?'<li class="ok">Sur la machine, tourne le motif de 90° pour qu’il tienne dans le cadre.</li>':'');
+  $('alerts').innerHTML=(a.length?a.map(t=>`<li class="ko">${esc(t)}</li>`).join(''):'<li class="ok">Aucune alerte.</li>')+(k.tips||[]).map(t=>`<li class="tip">${esc(t)}</li>`).join('')+(k.fit&&k.rotate?'<li class="ok">Sur la machine, tourne le motif de 90° pour qu’il tienne dans le cadre.</li>':'');
 }
 
 // ---- dessin ----
