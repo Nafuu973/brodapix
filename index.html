@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TN22QzWr67hzJ7GsfGw/7GCyhi0EX0Wj7dbzXzUT938=' 'sha256-J9WfPQ5bfHMAixrY+4wJQJQeZnGKebtOCIjAvQx1QOI=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-pWlhohh5v8vqXhMsPUKXLBXtwXhbAnNJWgEDDq2dUxA=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-ivk7+Bw/bb+M/iluq4mOX4ltqLmySM2YjBQb9bSC+mo=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA='; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TN22QzWr67hzJ7GsfGw/7GCyhi0EX0Wj7dbzXzUT938=' 'sha256-J9WfPQ5bfHMAixrY+4wJQJQeZnGKebtOCIjAvQx1QOI=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-mS2TD5+DdN9U71VnHW6U3zqaQn3Vyl9yX3U3mLFx+Hc=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-ivk7+Bw/bb+M/iluq4mOX4ltqLmySM2YjBQb9bSC+mo=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA='; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brodapix</title>
@@ -77,7 +77,7 @@ a{color:var(--indigo)}
 .foot{border-top:1px solid var(--line);background:var(--sand)}
 .foot-in{max-width:1180px;margin:0 auto;padding:36px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;color:var(--mute);font-size:15px}
 @media(max-width:800px){.foot-in{grid-template-columns:minmax(0,1fr)}}
-.foot p{margin:0 0 8px}.foot strong{color:var(--ink)}.foot .nom{font-family:Fraunces,serif;font-size:20px}
+.foot p{margin:0 0 8px}.foot strong{color:var(--ink)}.foot a{color:var(--ink);text-underline-offset:3px}.foot a:hover{color:var(--accent,#b5482a)}.foot .nom{font-family:Fraunces,serif;font-size:20px}
 
 .mt8{margin-top:8px}.mt18{margin-top:18px}.mb12{margin-bottom:12px}.m0{margin:0}.grow{flex:1 1 140px}
 .pl18{padding-left:18px}.pl22{margin:0;padding-left:22px}.nw{white-space:nowrap;padding:0 12px}.tip{color:var(--mute)}
@@ -317,7 +317,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
 </div></section>
 
 <footer class="foot"><div class="foot-in">
-  <div><p class="nom"><strong>Brodapix</strong></p><p>Un outil créé par <strong>Jean-Gabriel Michelon</strong>, photographe, pour l’atelier ALDN.</p><p>Aucune donnée collectée&nbsp;: ton image reste sur ton appareil.</p><p>© 2026 Jean-Gabriel Michelon</p></div>
+  <div><p class="nom"><strong>Brodapix</strong></p><p>Un outil créé par <strong>Jean-Gabriel Michelon</strong>, <a href="https://www.instagram.com/nafuu.raw/" target="_blank" rel="noopener noreferrer">@nafuu.raw</a>, pour l’atelier ALDN.</p><p>Aucune donnée collectée&nbsp;: ton image reste sur ton appareil.</p><p>© 2026 Jean-Gabriel Michelon</p></div>
   <div><p>Moteur de points&nbsp;: ZigZag (github.com/simpsoka/zigzag, Apache-2.0), embarqué en WebAssembly. Licences incluses dans le dépôt.</p><p>Polices&nbsp;: Fraunces et Inter (licence SIL OFL).</p></div>
 </div></footer>
 
