@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-Kh9Wd2epr0L0UO/F0A54WkdItDBXgZnh+nQcK7mALSY=' 'sha256-9YZEq6tv/JAB/P01kKAEYMftJLmnINbqsv5fUsM2ks4=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-mAMHTwNgTtzuSrppOdYaSkDBY5gvu4J0C8jUZfyJclo=' 'sha256-lu5sMGDf6u7P5X1x6LAfFa8WmSU7pWz1AflIZbTLHs8=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Dépose un dessin ou une photo : Brodapix prépare les formes et crée le fichier .PES pour ta Brother. Gratuit, sans compte, dans ton navigateur.">
@@ -352,6 +352,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
       <label>Densité des points<select id="dens"><option value="0.5">Aérée : légère et souple</option><option value="0.4" selected>Normale : recommandée</option><option value="0.3">Serrée : très couvrante, épaisse</option></select><span class="h">Trop serré = pièce épaisse et fil qui casse. Sur jersey, reste en normale ou aérée.</span></label>
       <label><span>Angle du remplissage : <output id="angOut">45</output>°</span><input type="range" id="ang" min="0" max="175" step="5" value="45"></label>
       <label class="chk ln"><input type="checkbox" id="triple" checked>Trait fin en triple point (plus visible)</label>
+      <label>Moteur de points<select id="moteur"><option value="zz" selected>ZigZag : recommandé</option><option value="aldn">ALDN automatique : expérimental</option></select><span class="h">ALDN suit la forme de chaque trait (satin, point droit, remplissage) et limite les superpositions à 2 couches. Pas encore validé sur la machine : fais un essai sur une chute.</span></label>
     </div>
   </div>
 <div class="adv-sec"><h3>Fils Brother</h3>
@@ -909,7 +910,7 @@ const ENGINE = (() => {
     for(const c of cmds){ const m=c[2];
       if(m===STITCH){ const k=Math.floor(c[0]/2)+"_"+Math.floor(c[1]/2); holes.set(k,(holes.get(k)||0)+1);
         if(prev){ const d=Math.hypot(c[0]-prev[0],c[1]-prev[1])/10; if(d>12.1)longs++; else if(d>0&&d<0.3)courts++;
-          const kk=Math.floor((prev[0]+c[0])/20)+"_"+Math.floor((prev[1]+c[1])/20); fil.set(kk,(fil.get(kk)||0)+d); np++; lp+=d; }
+          const ns=Math.max(1,Math.ceil(d/0.5)); for(let t=0;t<ns;t++){ const u=(t+0.5)/ns, kk=Math.floor((prev[0]+(c[0]-prev[0])*u)/10)+"_"+Math.floor((prev[1]+(c[1]-prev[1])*u)/10); fil.set(kk,(fil.get(kk)||0)+d/ns); } np++; lp+=d; }
         prev=c; }
       else if(m===TRIM||m===CC||m===END){ if(np>0&&(np<4||lp<2))pieces++; np=0;lp=0;prev=null; }
       else if(m===JUMP) prev=c;
@@ -968,12 +969,13 @@ const ENGINE = (() => {
     const blk=B.length; B.push(0,0); u24(0); B.push(0x31,0xff,0xf0);
     u16(Math.round(x1-x0));u16(Math.round(y1-y0));u16(0x1E0);u16(0x1B0);
     const wv=(v,long,fl)=>{ if(!long&&v>-64&&v<63)B.push(v&0x7F); else {v&=0x0FFF;v|=0x8000;v|=fl<<8;B.push((v>>8)&255,v&255);} };
-    let jumping=true,init=true,cc2=true,xx=0,yy=0;
+    let jumping=true,init=true,cc2=true,xx=0,yy=0,cut=false;
     for(const s of cmds){
       const dx=Math.round(s[0]-xx),dy=Math.round(s[1]-yy); xx+=dx;yy+=dy; const d=s[2];
       if(Math.abs(dx)>2047||Math.abs(dy)>2047) throw new Error("déplacement trop long pour le format PES");
-      if(d===STITCH){ if(jumping){ if(dx!==0&&dy!==0){wv(0);wv(0);} jumping=false;} wv(dx,false,0);wv(dy,false,0);}
-      else if(d===JUMP){jumping=true; const f=init?0x10:0x20; wv(dx,true,f);wv(dy,true,f);}
+      if(d===STITCH){ if(jumping){ if(dx!==0&&dy!==0){wv(0);wv(0);} jumping=false;} wv(dx,false,0);wv(dy,false,0); cut=false;}
+      else if(d===TRIM){ cut=true; continue; }
+      else if(d===JUMP){jumping=true; const f=(cut&&!init)?0x20:0x10; cut=false; wv(dx,true,f);wv(dy,true,f);}
       else if(d===CC){ if(jumping){wv(0);wv(0);jumping=false;} B.push(0xfe,0xb0,cc2?2:1); cc2=!cc2; }
       else if(d===END){B.push(0xff);break;}
       init=false;
@@ -1200,6 +1202,488 @@ const VECTOR = (() => {
   return { blur, loops, trace, shapesFromLabels, toSVG, pathD, lineD, simplifyClosed, rdp, area, vectorize };
 })();
 if (typeof module !== 'undefined') module.exports = VECTOR;
+
+// ---- Moteur de numérisation ALDN (sans dépendance) ----
+// Image en couleurs (labels) -> objets (remplissage tatami / satin par branche / point droit) -> commandes 0,1 mm.
+// Règles : voir docs du projet ALDN (synthese-digitizing-revue-finale, methode-digitizing-manuel, physique-broderie).
+// Conventions : satin = espacement crête à crête ; tatami = distance entre rangées voisines ; compensation par côté.
+const ALDN=(()=>{
+  const STITCH=0,JUMP=1,TRIM=2,END=4,CC=5, INF=1e20;
+  const P={ fres:10, satinMax:7, runMax:0.75, tripleMax:1.25, satinMin:0.9, overlap:0.3, push:0.3, minStitch:0.5,
+    runLen:2.0, travelLen:2.5, maxJump:12.1, trimMin:2.0, tie:[1.0,0.4,1.0], splitAt:7, contourUl:4, minCore:4, minArea:0.6, spurK:1.7 };
+
+  // distance euclidienne exacte (Felzenszwalb-Huttenlocher) : distance (px) de chaque pixel au pixel "cible" (t=1) le plus proche
+  function edt(t,W,H){
+    const f=new Float64Array(Math.max(W,H)), d=new Float64Array(Math.max(W,H)), v=new Int32Array(Math.max(W,H)), z=new Float64Array(Math.max(W,H)+1), D=new Float64Array(W*H);
+    const pass=(n)=>{ let k=0; v[0]=0; z[0]=-INF; z[1]=INF;
+      for(let q=1;q<n;q++){ let s; while(true){ const p=v[k]; s=((f[q]+q*q)-(f[p]+p*p))/(2*q-2*p); if(s<=z[k]&&k>0)k--; else break; } if(s<=z[k]){k=0;v[0]=q;z[0]=-INF;z[1]=INF;continue;} k++; v[k]=q; z[k]=s; z[k+1]=INF; }
+      k=0; for(let q=0;q<n;q++){ while(z[k+1]<q)k++; const p=v[k]; d[q]=(q-p)*(q-p)+f[p]; } };
+    for(let x=0;x<W;x++){ for(let y=0;y<H;y++) f[y]=t[y*W+x]?0:INF; pass(H); for(let y=0;y<H;y++) D[y*W+x]=d[y]; }
+    for(let y=0;y<H;y++){ for(let x=0;x<W;x++) f[x]=D[y*W+x]; pass(W); for(let x=0;x<W;x++) D[y*W+x]=Math.sqrt(d[x]); }
+    return D;
+  }
+  // composantes 8-connexes
+  function components(m,W,H){
+    const lab=new Int32Array(W*H).fill(-1), out=[], st=[];
+    for(let i=0;i<W*H;i++){ if(!m[i]||lab[i]>=0)continue; const id=out.length, px=[]; lab[i]=id; st.push(i);
+      let x0=W,y0=H,x1=0,y1=0;
+      while(st.length){ const p=st.pop(), x=p%W, y=(p/W)|0; px.push(p); if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ const X=x+dx,Y=y+dy; if(X<0||Y<0||X>=W||Y>=H)continue; const q=Y*W+X; if(m[q]&&lab[q]<0){lab[q]=id;st.push(q);} } }
+      out.push({px,bbox:[x0,y0,x1,y1]}); }
+    return {lab,list:out};
+  }
+  // amincissement Zhang-Suen
+  function thin(m,W,H){
+    const a=Uint8Array.from(m); let ch=true; const del=[];
+    const g=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:a[y*W+x];
+    while(ch){ ch=false;
+      for(let it=0;it<2;it++){ del.length=0;
+        for(let y=0;y<H;y++)for(let x=0;x<W;x++){ if(!a[y*W+x])continue;
+          const p2=g(x,y-1),p3=g(x+1,y-1),p4=g(x+1,y),p5=g(x+1,y+1),p6=g(x,y+1),p7=g(x-1,y+1),p8=g(x-1,y),p9=g(x-1,y-1);
+          const B=p2+p3+p4+p5+p6+p7+p8+p9; if(B<3||B>6)continue; // variante Lü-Wang : garde les diagonales de 2 px
+          const A=(!p2&&p3)+(!p3&&p4)+(!p4&&p5)+(!p5&&p6)+(!p6&&p7)+(!p7&&p8)+(!p8&&p9)+(!p9&&p2); if(A!==1)continue;
+          if(it===0){ if(p2*p4*p6||p4*p6*p8)continue; } else { if(p2*p4*p8||p2*p6*p8)continue; }
+          del.push(y*W+x); }
+        if(del.length){ch=true; for(const i of del)a[i]=0;} } }
+    return a;
+  }
+  // squelette -> graphe : nœuds (bouts, jonctions) et chaînes de pixels
+  function graph(sk0,W,H){
+    const sk=Uint8Array.from(sk0), g=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:sk[y*W+x];
+    // amincissement final : retire les points simples (le trait reste connexe) pour n'avoir qu'1 pixel d'épaisseur
+    const R8=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+    for(let it=0,ch=true;ch&&it<6;it++){ ch=false;
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){ if(!sk[y*W+x])continue; const v=R8.map(([dx,dy])=>g(x+dx,y+dy)), n=v.reduce((a,b)=>a+b,0);
+        if(n<2) continue;
+        if(n===2){ const i=v.indexOf(1), j=v.lastIndexOf(1); if(!(i%2===0&&j%2===0&&(j-i===2||j-i===6))) continue; }
+        // composantes 8-connexes des voisins (deux voisins se touchent si leurs positions sont adjacentes)
+        const id=[-1,-1,-1,-1,-1,-1,-1,-1]; let comp=0;
+        for(let i=0;i<8;i++){ if(!v[i]||id[i]>=0)continue; comp++; const st=[i]; id[i]=comp;
+          while(st.length){ const k=st.pop(); for(let j=0;j<8;j++){ if(!v[j]||id[j]>=0)continue; const [ax,ay]=R8[k],[bx,by]=R8[j]; if(Math.abs(ax-bx)<=1&&Math.abs(ay-by)<=1){id[j]=comp;st.push(j);} } } }
+        if(comp===1){ sk[y*W+x]=0; ch=true; } } }
+    const N8=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
+    const nb=(p)=>{const x=p%W,y=(p/W)|0,r=[];for(const [dx,dy] of N8){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&sk[Y*W+X])r.push(Y*W+X);}return r;};
+    const ring=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+    const cross=(p)=>{const x=p%W,y=(p/W)|0,v=ring.map(([dx,dy])=>g(x+dx,y+dy));let t=0;for(let i=0;i<8;i++)if(!v[i]&&v[(i+1)%8])t++;return t;};
+    const nodeOf=new Int32Array(W*H).fill(-1), isN=new Uint8Array(W*H), nodes=[];
+    for(let i=0;i<W*H;i++) if(sk[i]){ const n=nb(i).length; if(n<=1||cross(i)>=3||n>=4) isN[i]=1; }
+    for(let i=0;i<W*H;i++){ if(!isN[i]||nodeOf[i]>=0)continue; const id=nodes.length, st=[i], px=[]; nodeOf[i]=id;
+      while(st.length){ const p=st.pop(); px.push(p); for(const q of nb(p)) if(isN[q]&&nodeOf[q]<0){nodeOf[q]=id;st.push(q);} }
+      let sx=0,sy=0; for(const p of px){sx+=p%W;sy+=(p/W)|0;} nodes.push({px,x:sx/px.length,y:sy/px.length,deg:0}); }
+    const seen=new Uint8Array(W*H), chains=[], touches=[];
+    const walk=(start,first,nid)=>{ const path=[start,first]; seen[first]=1; let prev=start,cur=first;
+      while(true){ let nxt=-1, nodeHit=-1;
+        for(const q of nb(cur)){ if(q===prev)continue; if(nodeOf[q]>=0){ if(nodeOf[q]===nid&&path.length<=3)continue; if(nodeHit<0)nodeHit=q; } else if(!seen[q]&&nxt<0) nxt=q; }
+        if(nodeHit>=0){ path.push(nodeHit); return {path,end:nodeOf[nodeHit]}; }
+        if(nxt<0){ // bout mort : soit un vrai bout, soit on touche une chaîne déjà tracée (jonction mal détectée)
+          const back=new Set(path.slice(-4)); const t=nb(cur).find(q=>seen[q]&&!back.has(q)&&nodeOf[q]<0);
+          if(t!==undefined){ touches.push(t); path.push(t); return {path,end:-2,t}; }
+          const id=nodes.length; nodes.push({px:[cur],x:cur%W,y:(cur/W)|0,deg:0}); nodeOf[cur]=id; return {path,end:id}; }
+        seen[nxt]=1; path.push(nxt); prev=cur; cur=nxt; } };
+    for(let id=0;id<nodes.length;id++) for(const p of nodes[id].px) for(const q of nb(p)){ if(nodeOf[q]>=0||seen[q])continue;
+      const r=walk(p,q,id); chains.push({px:r.path,a:id,b:r.end,t:r.t}); }
+    // jonctions trouvées en touchant une chaîne : on coupe cette chaîne en deux et on y met un nœud
+    for(const c of chains.filter(c=>c.b===-2)){ const t=c.t;
+      if(nodeOf[t]<0){ const host=chains.find(h=>h!==c&&h.b!==-2&&h.px.indexOf(t)>0&&h.px.indexOf(t)<h.px.length-1);
+        const id=nodes.length; nodes.push({px:[t],x:t%W,y:(t/W)|0,deg:0}); nodeOf[t]=id;
+        if(host){ const k=host.px.indexOf(t); chains.push({px:host.px.slice(k),a:id,b:host.b}); host.px=host.px.slice(0,k+1); host.b=id; } }
+      c.b=nodeOf[t]; }
+    // nœuds voisins reliés directement (pixel de nœud contre pixel d'un autre nœud)
+    for(let id=0;id<nodes.length;id++) for(const p of nodes[id].px) for(const q of nb(p)){ const o=nodeOf[q]; if(o>id&&!chains.some(c=>(c.a===id&&c.b===o)||(c.a===o&&c.b===id))) chains.push({px:[p,q],a:id,b:o}); }
+    // boucles fermées sans nœud
+    for(let i=0;i<W*H;i++){ if(!sk[i]||seen[i]||nodeOf[i]>=0)continue;
+      const id=nodes.length; nodes.push({px:[i],x:i%W,y:(i/W)|0,deg:0,loop:true}); nodeOf[i]=id;
+      const q=nb(i).find(q=>!seen[q]&&nodeOf[q]<0); if(q===undefined)continue; const r=walk(i,q,id); chains.push({px:r.path,a:id,b:r.end}); }
+    return {nodes,chains,sk};
+  }
+  const len=(pts)=>{let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;};
+  function smoothPts(pts,k){ if(pts.length<3||k<1)return pts; const o=[];
+    for(let i=0;i<pts.length;i++){ if(i===0||i===pts.length-1){o.push(pts[i]);continue;} let sx=0,sy=0,c=0; for(let j=Math.max(0,i-k);j<=Math.min(pts.length-1,i+k);j++){sx+=pts[j][0];sy+=pts[j][1];c++;} o.push([sx/c,sy/c]); }
+    return o; }
+  // rééchantillonnage d'une polyligne (avec largeur) au pas h
+  function resample(pts,ws,h){
+    const L=len(pts); if(L<1e-6) return {p:[pts[0]],w:[ws[0]]}; const n=Math.max(1,Math.round(L/h)), p=[], w=[]; let i=0, acc=0;
+    for(let k=0;k<=n;k++){ const t=L*k/n; while(i<pts.length-2&&acc+Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])<t){acc+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);i++;}
+      const sl=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])||1, u=Math.min(1,Math.max(0,(t-acc)/sl));
+      p.push([pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u]); w.push(ws[i]+(ws[i+1]-ws[i])*u); }
+    return {p,w}; }
+  function medianFilter(a,k){ const o=[]; for(let i=0;i<a.length;i++){ const s=a.slice(Math.max(0,i-k),Math.min(a.length,i+k+1)).sort((x,y)=>x-y); o.push(s[s.length>>1]); } return o; }
+  const unit=(x,y)=>{const l=Math.hypot(x,y)||1;return [x/l,y/l];};
+  function dirAt(p,from){ // direction moyenne sur ~1,5 mm depuis le bout
+    const a=from?p[0]:p[p.length-1]; let b=a, L=0;
+    for(let i=1;i<p.length&&L<1.5;i++){ const q=from?p[i]:p[p.length-1-i]; L=Math.hypot(q[0]-a[0],q[1]-a[1]); b=q; }
+    return unit(b[0]-a[0],b[1]-a[1]); }
+
+  // ---------- satin le long d'une chaîne ----------
+  function satinObj(pts,ws,o){
+    const r=resample(pts,ws,0.1), C=r.p, n=C.length, out=[];
+    if(n<2) return null;
+    const T=[]; for(let i=0;i<n;i++){ const a=C[Math.max(0,i-4)], b=C[Math.min(n-1,i+4)]; T.push(unit(b[0]-a[0],b[1]-a[1])); }
+    // bords réels : on lance un rayon de chaque côté jusqu'au bord de la forme, puis on lisse (bords nets, sans dents)
+    const Wd0=medianFilter(r.w,7), HL=new Float64Array(n), HR=new Float64Array(n);
+    for(let i=0;i<n;i++){ const cap=Math.min(P.satinMax/2+0.5,Wd0[i]/2*1.3+0.25), nx=-T[i][1], ny=T[i][0];
+      for(const sd of [1,-1]){ let d=0; if(o.inMask) { while(d<cap&&o.inMask(C[i][0]+nx*sd*(d+0.05),C[i][1]+ny*sd*(d+0.05))) d+=0.05; } else d=Wd0[i]/2;
+        if(sd>0)HL[i]=d; else HR[i]=d; } }
+    const sm=(a)=>{ const m=medianFilter([...a],6), o2=[]; for(let i=0;i<n;i++){ let s2=0,c=0; for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){s2+=m[j];c++;} o2.push(s2/c); } return o2; };
+    const hl=sm(HL), hr=sm(HR), Wd=hl.map((v,i)=>v+hr[i]);
+    const st=(x,y)=>out.push([x,y]);
+    const at=(s)=>{ const i=Math.min(n-1,Math.max(0,Math.round(s/0.1))); return i; };
+    const L=(n-1)*0.1;
+    // point d'arrêt d'entrée, vers l'intérieur
+    st(C[0][0],C[0][1]); if(L>=1.8) for(const d of P.tie){ const i=at(d); st(C[i][0],C[i][1]); }
+    const wmed=[...Wd].sort((x,y)=>x-y)[n>>1];
+    // sous-couche : point central aller (+ contour si large), le satin revient
+    if(wmed>=o.ul){ const e=Math.min(0.5,L/4); const k0=at(e), k1=at(L-e);
+      const step=Math.max(1,Math.round(2.0/0.1));
+      for(let i=k0;i<=k1;i+=step) st(C[i][0],C[i][1]); st(C[k1][0],C[k1][1]);
+      if(wmed>=P.contourUl){ for(const side of [1,-1]){ const seq=side>0?range(k1,k0,-step):range(k0,k1,step);
+          for(const i of seq){ const h=Math.max(0,(side>0?hl[i]:hr[i])-0.4)*side; st(C[i][0]-T[i][1]*h,C[i][1]+T[i][0]*h); } } }
+    } else { const i=at(L); st(C[i][0],C[i][1]); }
+    // satin retour : de la fin vers le début
+    const half=(s,sd)=>{ const i=at(s); let a=hl[i], b=hr[i]; const w=a+b; if(w<P.satinMin){ const e=(P.satinMin-w)/2; a+=e; b+=e; } return (sd>0?a:b)+o.pc; };
+    const ds=o.sp/2, m=Math.max(2,Math.round(L/ds)); const lastS={'1':null,'-1':null}; let side=1;
+    for(let k=0;k<=m;k++){ const s=L-L*k/m, i=at(s), h=half(s,side), nx=-T[i][1], ny=T[i][0];
+      // raccourci côté intérieur des courbes serrées
+      let hh=h*side; const px=C[i][0]+nx*hh, py=C[i][1]+ny*hh;
+      const ls=lastS[side]; if(ls&&Math.hypot(px-ls[0],py-ls[1])<0.25&&(k>>1)%2===1) hh*=0.6;
+      const x=C[i][0]+nx*hh, y=C[i][1]+ny*hh;
+      if(half(s,1)+half(s,-1)>P.splitAt&&out.length){ const q=out[out.length-1], u=(k%2)?0.42:0.58; st(q[0]+(x-q[0])*u,q[1]+(y-q[1])*u); }
+      st(x,y); lastS[side]=[px,py]; side=-side; }
+    st(C[0][0],C[0][1]);
+    if(L>=1.8) for(const d of P.tie){ const i=at(d); st(C[i][0],C[i][1]); }
+    return {pts:out,start:C[0],end:C[0],kind:'satin',w:wmed,cov:satinCov(C,hl,hr,o.pc)};
+  }
+  function range(a,b,step){ const r=[]; if(step>0){for(let i=a;i<=b;i+=step)r.push(i);} else {for(let i=a;i>=b;i+=step)r.push(i);} return r; }
+  function satinCov(C,hl,hr,pc){ const segs=[]; for(let i=0;i<C.length;i+=2){ const a=C[Math.max(0,i-1)],b=C[Math.min(C.length-1,i+1)],t=unit(b[0]-a[0],b[1]-a[1]),l=hl[i]+pc,r=hr[i]+pc; segs.push([C[i][0]-t[1]*l,C[i][1]+t[0]*l,C[i][0]+t[1]*r,C[i][1]-t[0]*r]); } return segs; }
+  function runObj(pts,triple){
+    const r=resample(pts,pts.map(()=>0),0.1).p, L=(r.length-1)*0.1, n=Math.max(1,Math.round(L/P.runLen)), out=[], seq=[];
+    for(let k=0;k<=n;k++) seq.push(r[Math.min(r.length-1,Math.round(k*L/n/0.1))]);
+    out.push(seq[0]); // les points d'arrêt sont ajoutés à l'assemblage, seulement s'il y a saut ou coupe
+    for(let k=1;k<seq.length;k++){ if(triple){out.push(seq[k],seq[k-1]);} out.push(seq[k]); }
+    const segs=[]; for(let k=1;k<seq.length;k++) segs.push([seq[k-1][0],seq[k-1][1],seq[k][0],seq[k][1]]);
+    return {pts:out,start:seq[0],end:seq[seq.length-1],kind:triple?'triple':'run',cov:segs,line:seq};
+  }
+
+  // ---------- remplissage tatami (rangées en cellules boustrophédon, trajets internes) ----------
+  function fillObj(inside,ox,oy,W,H,res,o){
+    // inside : Uint8Array W*H à res px/mm, origine (ox,oy) mm
+    let sx=0,sy=0,c=0; for(let i=0;i<W*H;i++) if(inside[i]){sx+=i%W;sy+=(i/W)|0;c++;}
+    if(!c) return null; const mx=sx/c,my=sy/c; let a=0,b=0,d=0;
+    for(let i=0;i<W*H;i++) if(inside[i]){const x=i%W-mx,y=((i/W)|0)-my;a+=x*x;b+=x*y;d+=y*y;}
+    let ang=0.5*Math.atan2(2*b,a-d)*180/Math.PI; // grand axe
+    if(o.angle!=null&&o.angle>=0) ang=o.angle;
+    const r45=((ang%45)+45)%45; if(r45<10||r45>35) ang+=15;
+    const inAt=(x,y,ins)=>{ const X=Math.floor((x-ox)*res),Y=Math.floor((y-oy)*res); if(X<0||Y<0||X>=W||Y>=H)return false; if(!inside[Y*W+X])return false; return ins<=0||o.dist[Y*W+X]>ins*res; };
+    const passes=[];
+    const minDim=Math.sqrt(c)/res;
+    if(o.ul&&minDim>2) passes.push({ang:ang+90,sp:o.ulSp,L:3.0,ins:0.5,ext:0});
+    passes.push({ang,sp:o.sp,L:o.len,ins:0,ext:o.pcFill});
+    const out=[], cov=[]; let cur=null;
+    for(const ps of passes){
+      const t=ps.ang*Math.PI/180, du=[Math.cos(t),Math.sin(t)], dv=[-du[1],du[0]];
+      const cs=[[ox,oy],[ox+W/res,oy],[ox,oy+H/res],[ox+W/res,oy+H/res]];
+      const U=cs.map(p=>p[0]*du[0]+p[1]*du[1]), V=cs.map(p=>p[0]*dv[0]+p[1]*dv[1]);
+      const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V), step=0.5/res;
+      const rows=[];
+      for(let v=v0+ps.sp/2,ri=0;v<v1;v+=ps.sp,ri++){ const iv=[]; let s=null;
+        for(let u=u0;u<=u1+step;u+=step){ const x=du[0]*u+dv[0]*v, y=du[1]*u+dv[1]*v, ins=u<=u1&&inAt(x,y,ps.ins);
+          if(ins&&s===null)s=u; if(!ins&&s!==null){ if(u-s>=0.5)iv.push([s,u-step]); s=null; } }
+        rows.push({v,ri,iv}); }
+      // cellules : suites d'intervalles qui se recouvrent une à une
+      const cells=[], open=[];
+      for(const row of rows){
+        const next=[];
+        for(const I of row.iv){ const ov=open.filter(c=>c.last[0]<I[1]&&I[0]<c.last[1]);
+          let cell=null;
+          if(ov.length===1&&!ov[0].taken&&row.iv.filter(J=>ov[0].last[0]<J[1]&&J[0]<ov[0].last[1]).length===1){ cell=ov[0]; }
+          if(!cell){ cell={rows:[],last:null,taken:false}; cells.push(cell); }
+          cell.rows.push({v:row.v,ri:row.ri,a:I[0],b:I[1]}); cell.last=I; cell.taken=true; next.push(cell); }
+        open.length=0; for(const c of next){c.taken=false;open.push(c);} }
+      const toXY=(u,v)=>[du[0]*u+dv[0]*v,du[1]*u+dv[1]*v];
+      const left=cells.filter(c=>c.rows.length);
+      while(left.length){
+        // cellule la plus proche, entrée par son premier ou dernier rang
+        let bi=0,bd=Infinity,rev=false;
+        left.forEach((c,i)=>{ const f=c.rows[0], l=c.rows[c.rows.length-1];
+          for(const [r,rv] of [[f,false],[l,true]]) for(const u of [r.a,r.b]){ const p=toXY(u,r.v); const dd=cur?Math.hypot(p[0]-cur[0],p[1]-cur[1]):0; if(dd<bd){bd=dd;bi=i;rev=rv;} } });
+        const cell=left.splice(bi,1)[0], R=rev?[...cell.rows].reverse():cell.rows;
+        let dir=cur?(Math.hypot(...sub(toXY(R[0].a,R[0].v),cur))<=Math.hypot(...sub(toXY(R[0].b,R[0].v),cur))?1:-1):1;
+        const first=toXY(dir>0?R[0].a-ps.ext:R[0].b+ps.ext,R[0].v);
+        if(cur&&Math.hypot(first[0]-cur[0],first[1]-cur[1])>0.6) travel(cur,first);
+        else if(!cur){ out.push(first); const t1=toXY((dir>0?R[0].a:R[0].b)+dir*1.0,R[0].v), t2=toXY((dir>0?R[0].a:R[0].b)+dir*0.4,R[0].v); out.push(t1,t2,t1); }
+        for(const r of R){ const a=r.a-ps.ext, b=r.b+ps.ext, off=((r.ri%4)*ps.L/4);
+          const us=[]; const k0=Math.ceil((a-off)/ps.L), k1=Math.floor((b-off)/ps.L);
+          for(let k=k0;k<=k1;k++){ const u=k*ps.L+off; if(u-a>=P.minStitch&&b-u>=P.minStitch) us.push(u); }
+          const seq=[a,...us,b]; if(dir<0) seq.reverse();
+          for(const u of seq) out.push(toXY(u,r.v));
+          cov.push([...toXY(a,r.v),...toXY(b,r.v)]);
+          dir=-dir; }
+        cur=out[out.length-1];
+      }
+      function travel(p,q){ // point droit à l'intérieur de la forme (grille 0,5 mm, plus court chemin)
+        const path=route(p,q); for(let i=1;i<path.length;i++){ const A=path[i-1],B=path[i],L2=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(1,Math.round(L2/P.travelLen)); for(let k=1;k<=n;k++) out.push([A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n]); } }
+    }
+    function route(p,q){
+      const g=0.5, GW=Math.ceil(W/res/g)+1, GH=Math.ceil(H/res/g)+1, ok=(X,Y)=>inAt(ox+X*g+g/2,oy+Y*g+g/2,0.15);
+      const id=(x,y)=>{const X=Math.max(0,Math.min(GW-1,Math.floor((x-ox)/g))),Y=Math.max(0,Math.min(GH-1,Math.floor((y-oy)/g)));return [X,Y];};
+      const [sx2,sy2]=id(p[0],p[1]), [tx,ty]=id(q[0],q[1]); const prev=new Int32Array(GW*GH).fill(-1), Q=[sy2*GW+sx2]; prev[Q[0]]=Q[0];
+      for(let h=0;h<Q.length;h++){ const c2=Q[h]; if(c2===ty*GW+tx)break; const X=c2%GW,Y=(c2/GW)|0;
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){ const X2=X+dx,Y2=Y+dy; if(X2<0||Y2<0||X2>=GW||Y2>=GH)continue; const k=Y2*GW+X2; if(prev[k]>=0||!ok(X2,Y2))continue; prev[k]=c2; Q.push(k); } }
+      if(prev[ty*GW+tx]<0) return [p,q];
+      const pathG=[]; for(let k=ty*GW+tx;;k=prev[k]){ pathG.push([ox+(k%GW)*g+g/2,oy+((k/GW)|0)*g+g/2]); if(prev[k]===k)break; }
+      pathG.reverse(); return rdp([p,...pathG.slice(1,-1),q],0.3);
+    }
+    if(!out.length) return null;
+    const e=out[out.length-1], q=out.length>1?out[out.length-2]:e, t=unit(q[0]-e[0],q[1]-e[1]);
+    out.push([e[0]+t[0]*0.6,e[1]+t[1]*0.6],e); // arrêt
+    return {pts:out,start:out[0],end:out[out.length-1],kind:'fill',cov};
+  }
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+  function rdp(pts,eps){ if(pts.length<3)return pts; const a=pts[0],b=pts[pts.length-1]; let bi=0,bd=0;
+    for(let i=1;i<pts.length-1;i++){ const d=distSeg(pts[i],a,b); if(d>bd){bd=d;bi=i;} }
+    if(bd<=eps) return [a,b]; return [...rdp(pts.slice(0,bi+1),eps).slice(0,-1),...rdp(pts.slice(bi),eps)]; }
+  function distSeg(p,a,b){ const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy; let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy); }
+
+  // angles vifs d'une colonne satin : on coupe en deux colonnes (la 1re couvre le coin, la 2e part de son bord)
+  function trimStart(pts,w,d){ let L=0,i=0; while(i<pts.length-2&&L+Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])<d){L+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);i++;} return {pts:pts.slice(i),w:w.slice(i)}; }
+  function extendEnd(pts,w,d){ const t=dirAt(pts,false), p=pts[pts.length-1]; return {pts:[...pts,[p[0]-t[0]*d,p[1]-t[1]*d]],w:[...w,w[w.length-1]]}; }
+  function splitCorners(pts,w,o){
+    const r=resample(pts,w,0.2), p=r.p, ww=medianFilter(r.w,3), n=p.length, ang=new Float64Array(n), cut=[];
+    for(let i=0;i<n;i++){ const k=Math.max(3,Math.round(Math.max(ww[i]/2,0.8)/0.2)); if(i-k<0||i+k>=n)continue;
+      const a=unit(p[i][0]-p[i-k][0],p[i][1]-p[i-k][1]), b=unit(p[i+k][0]-p[i][0],p[i+k][1]-p[i][1]);
+      ang[i]=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])))*180/Math.PI; }
+    for(let i=1;i<n-1;i++){ if(ang[i]<60)continue; let isMax=true; const k=Math.max(3,Math.round(ww[i]/0.2));
+      for(let j=Math.max(0,i-k);j<=Math.min(n-1,i+k);j++) if(ang[j]>ang[i]||(ang[j]===ang[i]&&j<i)){isMax=false;break;}
+      if(isMax&&(!cut.length||(i-cut[cut.length-1])*0.2>ww[i])&&i*0.2>ww[i]/2&&(n-1-i)*0.2>ww[i]/2) cut.push(i); }
+    if(!cut.length) return [{pts,w}];
+    const out=[]; let s0=0;
+    for(let c=0;c<=cut.length;c++){ const e=c<cut.length?cut[c]:n-1; let seg={pts:p.slice(s0,e+1),w:ww.slice(s0,e+1)};
+      if(c>0){ const hw=ww[s0]/2; seg=trimStart(seg.pts,seg.w,Math.max(0,hw-o.overlap)); }
+      if(c<cut.length){ seg=extendEnd(seg.pts,seg.w,ww[e]/2); }
+      if(seg.pts.length>=2&&len(seg.pts)>=0.4) out.push(seg); s0=e; }
+    return out;
+  }
+  // ---------- traits : squelette -> chaînes -> élagage -> jonctions -> objets ----------
+  function strokeObjs(m,dist,core,W,H,res,ox,oy,o){
+    const sk=thin(m,W,H), G=graph(sk,W,H), nodes=G.nodes;
+    const toMM=p=>[ox+(p%W+0.5)/res, oy+(((p/W)|0)+0.5)/res];
+    const wAt=p=>Math.max(0.2,2*dist[p]/res);
+    const nearCore=(nd)=>{ if(!core)return false; for(const p of nd.px){ const x=p%W,y=(p/W)|0; for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=x+dx,Y=y+dy; if(X>=0&&Y>=0&&X<W&&Y<H&&core[Y*W+X])return true;} } return false; };
+    let ch=G.chains.map(c=>({px:c.px,a:c.a,b:c.b,pts:smoothPts(c.px.map(toMM),Math.max(1,Math.round(0.25*res))),w:c.px.map(wAt)}));
+    nodes.forEach(nd=>{nd.core=nearCore(nd); nd.r=Math.max(...nd.px.map(p=>dist[p]))/res; nd.mm=[ox+(nd.x+0.5)/res,oy+(nd.y+0.5)/res];});
+    const recount=()=>{ nodes.forEach(n=>n.deg=0); for(const c of ch){ nodes[c.a].deg++; nodes[c.b].deg++; } };
+    const medW=c=>{const s=[...c.w].sort((x,y)=>x-y);return s[s.length>>1];};
+    // élagage des épines (fourches courtes au bout d'un trait)
+    for(let pass=0;pass<3;pass++){ recount();
+      ch=ch.filter(c=>{ const L=len(c.pts); if(L<0.3) return false;
+        const fa=nodes[c.a].deg===1&&!nodes[c.a].core, fb=nodes[c.b].deg===1&&!nodes[c.b].core;
+        const ja=nodes[c.a].deg>=3, jb=nodes[c.b].deg>=3;
+        if((fa&&jb)||(fb&&ja)){ const nj=ja?nodes[c.a]:nodes[c.b]; if(L<P.spurK*nj.r) return false; }
+        return true; });
+      // fusion des nœuds de degré 2
+      recount(); let merged=true;
+      while(merged){ merged=false;
+        for(let id=0;id<nodes.length;id++){ if(nodes[id].deg!==2)continue; const inc=ch.filter(c=>c.a===id||c.b===id); if(inc.length!==2||inc[0]===inc[1])continue;
+          const [c1,c2]=inc; const A=c1.b===id?c1:rev(c1), B=c2.a===id?c2:rev(c2);
+          const nc={a:A.a,b:B.b,pts:[...A.pts,...B.pts.slice(1)],w:[...A.w,...B.w.slice(1)]};
+          ch=ch.filter(c=>c!==c1&&c!==c2); ch.push(nc); nodes[id].deg=0; merged=true; } } }
+    function rev(c){ return {a:c.b,b:c.a,pts:[...c.pts].reverse(),w:[...c.w].reverse()}; }
+    recount();
+    // jonctions très proches (squelette qui se dédouble au croisement) : on les réunit en une seule
+    for(let again=true;again;){ again=false;
+      for(const c of ch){ const A=nodes[c.a], B=nodes[c.b]; if(c.a===c.b||A.deg<3||B.deg<3)continue;
+        if(len(c.pts)<1.2*(A.r+B.r)){ const keep=c.a, gone=c.b;
+          A.mm=[(A.mm[0]+B.mm[0])/2,(A.mm[1]+B.mm[1])/2]; A.r=Math.max(A.r,B.r,len(c.pts)/2+Math.min(A.r,B.r)); A.core=A.core||B.core;
+          ch=ch.filter(x=>x!==c); for(const x of ch){ if(x.a===gone)x.a=keep; if(x.b===gone)x.b=keep; }
+          recount(); again=true; break; } } }
+    // jonctions : paire traversante (droite, largeurs proches) ou branche principale prolongée ; les autres démarrent au bord
+    ch.forEach(c=>{c.cut=[0,0];c.ext=[0,0];c.dir=[dirAt(c.pts,true),dirAt(c.pts,false)];});
+    for(let id=0;id<nodes.length;id++){ const nd=nodes[id]; if(nd.deg<3)continue;
+      const inc=[]; ch.forEach(c=>{ if(c.a===id)inc.push({c,e:0}); if(c.b===id)inc.push({c,e:1}); });
+      const thin2=inc.every(x=>medW(x.c)<P.tripleMax); if(thin2) continue;
+      let best=null;
+      for(let i=0;i<inc.length;i++)for(let j=i+1;j<inc.length;j++){ const di=inc[i].c.dir[inc[i].e], dj=inc[j].c.dir[inc[j].e];
+        const dev=180-Math.acos(Math.max(-1,Math.min(1,di[0]*dj[0]+di[1]*dj[1])))*180/Math.PI;
+        const wi=medW(inc[i].c), wj=medW(inc[j].c), ratio=Math.max(wi,wj)/Math.max(0.1,Math.min(wi,wj));
+        if(dev<55&&ratio<2.5&&(!best||dev<best.dev)) best={i,j,dev}; }
+      let mainI=-1;
+      const pairs=[], mains=[]; if(best) pairs.push(best);
+      if(best&&inc.length>=4){ let b2=null; for(let i=0;i<inc.length;i++)for(let j=i+1;j<inc.length;j++){ if([best.i,best.j].includes(i)||[best.i,best.j].includes(j))continue;
+          const di=inc[i].c.dir[inc[i].e], dj=inc[j].c.dir[inc[j].e], dev=180-Math.acos(Math.max(-1,Math.min(1,di[0]*dj[0]+di[1]*dj[1])))*180/Math.PI;
+          if(dev<35&&(!b2||dev<b2.dev)) b2={i,j,dev}; }
+        if(b2) pairs.push(b2); }
+      if(pairs.length===2){ // croisement en X : deux traits traversants (2 couches au centre, pas plus)
+        const used=[pairs[0].i,pairs[0].j,pairs[1].i,pairs[1].j];
+        for(const pr of pairs){ const A=inc[pr.i], B=inc[pr.j]; if(A.c===B.c)continue;
+          const cA=A.e===1?A.c:rev2(A.c), cB=B.e===0?B.c:rev2(B.c);
+          ch=ch.filter(c=>c!==A.c&&c!==B.c); ch.push({a:cA.a,b:cB.b,pts:[...cA.pts,...cB.pts.slice(1)],w:[...cA.w,...cB.w.slice(1)],cut:[cA.cut[0],cB.cut[1]],ext:[cA.ext[0],cB.ext[1]],dir:[cA.dir[0],cB.dir[1]],thru:true}); }
+        for(const k of used.sort((x,y)=>y-x)) inc.splice(k,1);
+      } else
+      if(best){ // on soude la paire traversante
+        const A=inc[best.i], B=inc[best.j]; if(A.c!==B.c){
+          const cA=A.e===1?A.c:rev2(A.c), cB=B.e===0?B.c:rev2(B.c);
+          const nc={a:cA.a,b:cB.b,pts:[...cA.pts,...cB.pts.slice(1)],w:[...cA.w,...cB.w.slice(1)],cut:[cA.cut[0],cB.cut[1]],ext:[cA.ext[0],cB.ext[1]],dir:[cA.dir[0],cB.dir[1]],thru:true};
+          ch=ch.filter(c=>c!==A.c&&c!==B.c); ch.push(nc); }
+        for(const k of [best.i,best.j]) mains.push({d:inc[k].c.dir[inc[k].e],hw:medW(inc[k].c)/2});
+        inc.splice(Math.max(best.i,best.j),1); inc.splice(Math.min(best.i,best.j),1);
+      } else { let bw=-1; inc.forEach((x,i)=>{const w=medW(x.c); if(w>bw){bw=w;mainI=i;}});
+        const m2=inc[mainI]; m2.c.ext[m2.e]=Math.max(m2.c.ext[m2.e],nd.r); mains.push({d:m2.c.dir[m2.e],hw:medW(m2.c)/2}); inc.splice(mainI,1); }
+      // une branche qui part d'un trait principal commence quand son axe sort de ce trait (2 couches maxi)
+      for(const x of inc){ const di=x.c.dir[x.e]; let d=0;
+        for(const m of mains){ const th=Math.acos(Math.max(-1,Math.min(1,Math.abs(di[0]*m.d[0]+di[1]*m.d[1])))); d=Math.max(d,m.hw/Math.max(0.35,Math.sin(th))-o.overlap); }
+        x.c.cut[x.e]=Math.max(x.c.cut[x.e],Math.min(d,len(x.c.pts)*0.45)); }
+      // départ des autres branches : bord de la jonction moins le recouvrement, sans se chevaucher entre elles
+      for(let i=0;i<inc.length;i++){ const x=inc[i], hw=medW(x.c)/2; let d=mains.length?0:Math.max(0,nd.r-o.overlap);
+        for(let j=0;j<inc.length;j++){ if(i===j)continue; const y=inc[j], di=x.c.dir[x.e], dj=y.c.dir[y.e];
+          const th=Math.acos(Math.max(-1,Math.min(1,di[0]*dj[0]+di[1]*dj[1]))); if(th<1e-3)continue;
+          d=Math.max(d,(hw+medW(y.c)/2)/(2*Math.sin(th/2))-o.overlap); }
+        x.c.cut[x.e]=Math.max(x.c.cut[x.e],Math.min(d,len(x.c.pts)*0.45)); }
+    }
+    function rev2(c){ return {a:c.b,b:c.a,pts:[...c.pts].reverse(),w:[...c.w].reverse(),cut:[c.cut[1],c.cut[0]],ext:[c.ext[1],c.ext[0]],dir:[c.dir[1],c.dir[0]]}; }
+    recount();
+    // bouts libres et bouts collés à un aplat
+    for(const c of ch){ for(const e of [0,1]){ const nd=nodes[e?c.b:c.a]; const wE=e?c.w[c.w.length-1]:c.w[0];
+        if(nd.deg===1&&!nd.core) c.ext[e]=Math.max(c.ext[e],Math.max(0,wE/2-o.push));
+        if(nd.core) c.ext[e]=Math.max(c.ext[e],wE/2+o.overlap); } }
+    const objs=[];
+    for(const c of ch){
+      let pts=c.pts, w=c.w; const wm=medW(c);
+      // coupe / prolongement des bouts
+      const trim=(pts,w,d)=>{ let L=0,i=0; while(i<pts.length-1&&L+Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])<d){L+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);i++;} return {pts:pts.slice(i),w:w.slice(i)}; };
+      if(wm>=P.tripleMax){ if(c.cut[0]>0){const t=trim(pts,w,c.cut[0]);pts=t.pts;w=t.w;}
+        if(c.cut[1]>0){const t=trim([...pts].reverse(),[...w].reverse(),c.cut[1]);pts=t.pts.reverse();w=t.w.reverse();} }
+      if(pts.length<2) continue;
+      for(const e of [0,1]){ const ex=c.ext[e]; if(ex<=0.05)continue; const d=e?dirAt(pts,false):dirAt(pts,true), p=e?pts[pts.length-1]:pts[0], ww=e?w[w.length-1]:w[0];
+        const q=[p[0]-d[0]*ex,p[1]-d[1]*ex]; if(e){pts=[...pts,q];w=[...w,ww];} else {pts=[q,...pts];w=[ww,...w];} }
+      if(len(pts)<0.4) continue;
+      if(wm<P.tripleMax&&len(pts)<1.2) continue; // miette de trait : ignorée
+      if(wm<P.runMax) objs.push(runObj(pts,false));
+      else if(wm<P.tripleMax) objs.push(runObj(pts,o.triple));
+      else for(const pc of splitCorners(pts,w,o)){ const s=satinObj(pc.pts,pc.w,o); if(s) objs.push(s); }
+    }
+    return objs.filter(Boolean);
+  }
+
+  // plus court chemin sur les points droits déjà cousus (bouts à moins de 0,3 mm = même nœud), 25 mm maxi
+  function travelPath(from,left,sewn){
+    const pts=[], key=(p)=>{ for(let i=0;i<pts.length;i++) if(Math.hypot(pts[i][0]-p[0],pts[i][1]-p[1])<0.3) return i; pts.push(p); return pts.length-1; };
+    const adj=new Map(), add=(a,b,line)=>{ if(!adj.has(a))adj.set(a,[]); adj.get(a).push([b,line]); };
+    for(const o of sewn){ const a=key(o.line[0]), b=key(o.line[o.line.length-1]); add(a,b,o.line); add(b,a,[...o.line].reverse()); }
+    const s0=pts.findIndex(p=>Math.hypot(p[0]-from[0],p[1]-from[1])<0.3); if(s0<0) return null;
+    const dist=new Map([[s0,0]]), prev=new Map(), Q=[s0], done=new Set();
+    while(Q.length){ Q.sort((x,y)=>dist.get(x)-dist.get(y)); const u=Q.shift(); if(done.has(u))continue; done.add(u);
+      for(const [v,line] of adj.get(u)||[]){ const nd=dist.get(u)+len(line); if(nd>25)continue; if(!dist.has(v)||nd<dist.get(v)){ dist.set(v,nd); prev.set(v,[u,line]); Q.push(v); } } }
+    let best=null;
+    for(const o of left){ for(const [p,rev] of [[o.start,false],[o.end,true]]){ if(rev&&o.kind==='fill')continue;
+        for(const [n,dn] of dist){ if(n===s0)continue; if(Math.hypot(pts[n][0]-p[0],pts[n][1]-p[1])<0.3&&(!best||dn<best.d)) best={d:dn,n,obj:o,rev}; } } }
+    if(!best) return null;
+    const lines=[]; for(let v=best.n;v!==s0;){ const [u,line]=prev.get(v); lines.unshift(line); v=u; }
+    const path=[]; for(const line of lines) for(let i=1;i<line.length;i++) path.push(line[i]);
+    return {path,obj:best.obj,rev:best.rev};
+  }
+  // ---------- assemblage ----------
+  function digitize(a){
+    const {labels,W,H,res}=a, F=a.F||{sp:0.3,len:2.8,pc:0.3,ul:true,ulSp:1.2,spSat:0.38,pcSat:0.3,ulSat:1.0};
+    const k=Math.max(1,Math.ceil(P.fres/res)), fr=res*k, dens=(a.dens||0.4)/0.4;
+    const o={sp:F.sp*dens, len:F.len, pcFill:F.pc, ul:F.ul, ulSp:F.ulSp, spSat:F.spSat*dens, pc:F.pcSat, ulSatW:F.ulSat, triple:a.triple!==false, overlap:P.overlap, push:P.push, angle:a.angle};
+    const blocks=[], report={objects:0,fills:0,satins:0,runs:0,maxLayers:0,clusters:0};
+    // masque d'encre (mode trait : aplats + traits mesurés)
+    const strokesMask=(ci)=>{ if(!a.strokes||ci!==0) return null; const m=new Uint8Array(W*H);
+      for(const s of a.strokes){ const r=Math.max(0.5,s.w*res/2); for(let i=1;i<s.pts.length;i++){ const A=s.pts[i-1],B=s.pts[i],L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(1,Math.ceil(L*res*2));
+          for(let t=0;t<=n;t++){ const x=(A[0]+(B[0]-A[0])*t/n)*res, y=(A[1]+(B[1]-A[1])*t/n)*res;
+            for(let Y=Math.floor(y-r);Y<=Math.ceil(y+r);Y++)for(let X=Math.floor(x-r);X<=Math.ceil(x+r);X++){ if(X<0||Y<0||X>=W||Y>=H)continue; if((X+0.5-x)**2+(Y+0.5-y)**2<=r*r) m[Y*W+X]=1; } } } }
+      return m; };
+    for(let ci=0;ci<a.colors.length;ci++){ const col=a.colors[ci]; if(col.on===false) continue;
+      const cm=new Uint8Array(W*H); for(let i=0;i<W*H;i++) if(labels[i]===col.i) cm[i]=1;
+      const sm=strokesMask(ci); if(sm) for(let i=0;i<W*H;i++) if(sm[i]) cm[i]=1;
+      const comps=components(cm,W,H).list.filter(c=>c.px.length/(res*res)>=(a.minArea||P.minArea));
+      const objs=[];
+      for(const c of comps){
+        const [bx0,by0,bx1,by1]=c.bbox, pad=2, cw=(bx1-bx0+1+2*pad), chh=(by1-by0+1+2*pad);
+        const cmask=new Float32Array(cw*chh); for(const p of c.px){ cmask[((p/W|0)-by0+pad)*cw+(p%W-bx0+pad)]=1; }
+        const FW=cw*k, FH=chh*k, fm=new Uint8Array(FW*FH);
+        for(let Y=0;Y<FH;Y++)for(let X=0;X<FW;X++){ const gx=(X+0.5)/k-0.5, gy=(Y+0.5)/k-0.5, x0=Math.floor(gx), y0=Math.floor(gy), fx=gx-x0, fy=gy-y0;
+          const g=(x,y)=>(x<0||y<0||x>=cw||y>=chh)?0:cmask[y*cw+x];
+          const v=g(x0,y0)*(1-fx)*(1-fy)+g(x0+1,y0)*fx*(1-fy)+g(x0,y0+1)*(1-fx)*fy+g(x0+1,y0+1)*fx*fy; if(v>=0.5) fm[Y*FW+X]=1; }
+        const ox=(bx0-pad)/res, oy=(by0-pad)/res;
+        const out=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) out[i]=fm[i]?0:1;
+        const dist=edt(out,FW,FH), R=P.satinMax/2*fr;
+        const ero=new Uint8Array(FW*FH); let any=false; for(let i=0;i<FW*FH;i++) if(dist[i]>R){ero[i]=1;any=true;}
+        let core=null;
+        if(any){ const d2=edt(ero,FW,FH); core=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) if(fm[i]&&d2[i]<=R+0.5) core[i]=1;
+          const cc=components(core,FW,FH); for(const q of cc.list) if(q.px.length/(fr*fr)<P.minCore) for(const p of q.px) core[p]=0; }
+        if(core){ const cc=components(core,FW,FH);
+          for(const q of cc.list){ const ins=new Uint8Array(FW*FH); for(const p of q.px) ins[p]=1;
+            const f=fillObj(ins,ox,oy,FW,FH,fr,{...o,dist}); if(f){objs.push(f);report.fills++;} } }
+        const sm2=new Uint8Array(FW*FH); let ns=0; for(let i=0;i<FW*FH;i++) if(fm[i]&&!(core&&core[i])){sm2[i]=1;ns++;}
+        if(ns/(fr*fr)>=0.3){ // petits bouts isolés supprimés
+          const cs=components(sm2,FW,FH); for(const q of cs.list) if(q.px.length/(fr*fr)<0.3) for(const p of q.px) sm2[p]=0;
+          const inMask=(x,y)=>{ const X=Math.floor((x-ox)*fr), Y=Math.floor((y-oy)*fr); return X>=0&&Y>=0&&X<FW&&Y<FH&&fm[Y*FW+X]===1; };
+          const so=strokeObjs(sm2,dist,core,FW,FH,fr,ox,oy,{...o,ul:o.ulSatW,inMask});
+          for(const s of so){ objs.push(s); if(s.kind==='satin')report.satins++; else report.runs++; }
+          // trous : parties de la forme qu'aucune colonne ne couvre (zones en patate) -> remplissage tatami
+          const cov=new Uint8Array(FW*FH), mark=(x,y,r)=>{ const X0=Math.floor((x-ox)*fr-r),X1=Math.ceil((x-ox)*fr+r),Y0=Math.floor((y-oy)*fr-r),Y1=Math.ceil((y-oy)*fr+r);
+            for(let Y=Math.max(0,Y0);Y<=Math.min(FH-1,Y1);Y++)for(let X=Math.max(0,X0);X<=Math.min(FW-1,X1);X++) cov[Y*FW+X]=1; };
+          for(const s of so) for(const g of s.cov){ const L=Math.hypot(g[2]-g[0],g[3]-g[1]), n=Math.max(1,Math.ceil(L/0.05)); for(let t=0;t<=n;t++) mark(g[0]+(g[2]-g[0])*t/n,g[1]+(g[3]-g[1])*t/n,s.kind==='satin'?1.5:2.5); }
+          const gap=new Uint8Array(FW*FH); let ng=0; for(let i=0;i<FW*FH;i++) if(sm2[i]&&!cov[i]){gap[i]=1;ng++;}
+          if(ng/(fr*fr)>=1.0){ const dg=edt(Uint8Array.from(gap,v=>v?0:1),FW,FH); // ouverture : on garde les trous d'au moins 0,8 mm de large
+            const core2=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) if(gap[i]&&dg[i]>0.4*fr) core2[i]=1;
+            for(const q of components(core2,FW,FH).list){ const one=new Uint8Array(FW*FH); for(const p of q.px) one[p]=1;
+              const d2=edt(one,FW,FH), ins=new Uint8Array(FW*FH); let a2=0;
+              for(let i=0;i<FW*FH;i++) if(fm[i]&&d2[i]<=(0.4+o.overlap)*fr+0.5){ins[i]=1;a2++;}
+              if(a2/(fr*fr)<1.0) continue;
+              const f=fillObj(ins,ox,oy,FW,FH,fr,{...o,dist,ul:false}); if(f){objs.push(f);report.fills++;} } } }
+      }
+      if(objs.length){ blocks.push({pec:col.pec,objs}); report.objects+=objs.length; }
+    }
+    // ordre : aplats d'abord, puis traits ; plus proche voisin ; un objet peut se coudre dans l'autre sens
+    const cmds=[]; let last=null, first=true;
+    const put=(p,f)=>{ if(f===STITCH&&last){ const d=Math.hypot(p[0]-last[0],p[1]-last[1]); if(d>P.maxJump){ const n=Math.ceil(d/7), a0=last; for(let i=1;i<n;i++) cmds.push([Math.round((a0[0]+(p[0]-a0[0])*i/n)*10),Math.round((a0[1]+(p[1]-a0[1])*i/n)*10),STITCH]); } }
+      cmds.push([Math.round(p[0]*10),Math.round(p[1]*10),f]); if(f!==TRIM&&f!==CC&&f!==END) last=p; };
+    let lastKind=null, prevSt=null;
+    const tieOff=()=>{ if((lastKind==='run'||lastKind==='triple')&&prevSt&&last){ const u=unit(prevSt[0]-last[0],prevSt[1]-last[1]), e=last; put([e[0]+u[0]*0.7,e[1]+u[1]*0.7],STITCH); put([e[0]+u[0]*0.3,e[1]+u[1]*0.3],STITCH); } };
+    const jumpTo=(p,trim)=>{ if(!last){put(p,JUMP);return;} const d=Math.hypot(p[0]-last[0],p[1]-last[1]); if(d<0.05)return;
+      if(trim){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),TRIM]); }
+      const n=Math.max(1,Math.ceil(d/P.maxJump)), a0=last; for(let i=1;i<=n;i++) put([a0[0]+(p[0]-a0[0])*i/n,a0[1]+(p[1]-a0[1])*i/n],JUMP); };
+    let sewn=[];
+    blocks.forEach((b,bi)=>{ sewn=[];
+      if(bi>0&&last){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),CC]); }
+      const fills=b.objs.filter(x=>x.kind==='fill'), rest=b.objs.filter(x=>x.kind!=='fill');
+      for(const group of [fills,rest]){ const left=[...group];
+        while(left.length){ let bi2=0,bd=Infinity,rv=false;
+          left.forEach((x,i)=>{ const ds=last?Math.hypot(x.start[0]-last[0],x.start[1]-last[1]):0, de=last?Math.hypot(x.end[0]-last[0],x.end[1]-last[1]):0;
+            if(ds<bd){bd=ds;bi2=i;rv=false;} if(x.kind!=='fill'&&de<bd){bd=de;bi2=i;rv=true;} });
+          let x=left[bi2], pts=rv?[...x.pts].reverse():x.pts;
+          let d=last?Math.hypot(pts[0][0]-last[0],pts[0][1]-last[1]):0;
+          // trajet caché : plutôt que sauter et couper, on repasse sur des points droits déjà cousus
+          if(last&&d>(a.trimMin||P.trimMin)&&sewn.length){ const tr=travelPath(last,left,sewn); if(tr){ x=tr.obj; bi2=left.indexOf(x); pts=tr.rev?[...x.pts].reverse():x.pts;
+              for(const q of tr.path) if(Math.hypot(q[0]-last[0],q[1]-last[1])>=P.minStitch) put(q,STITCH); d=Math.hypot(pts[0][0]-last[0],pts[0][1]-last[1]); } }
+          left.splice(bi2,1); if(x.line) sewn.push(x);
+          const jumped=!last||d>0.3; jumpTo(pts[0],d>(a.trimMin||P.trimMin));
+          let seq2=pts;
+          if(jumped&&(x.kind==='run'||x.kind==='triple')&&pts.length>1){ // arrêt d'entrée sans repiquer le même trou
+            const A=pts[0],B=pts[1],L1=Math.hypot(B[0]-A[0],B[1]-A[1]); if(L1>1.2){ const u=unit(B[0]-A[0],B[1]-A[1]); seq2=[A,[A[0]+u[0]*1.0,A[1]+u[1]*1.0],[A[0]+u[0]*0.4,A[1]+u[1]*0.4],...pts.slice(1)]; } }
+          // filtre des points trop courts (garde le premier et le dernier)
+          let prev=null; for(let i=0;i<seq2.length;i++){ const p=seq2[i]; if(prev&&i<seq2.length-1&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<P.minStitch&&!(jumped&&i<=2))continue;
+            if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<0.05)continue; prevSt=prev; put(p,STITCH); prev=p; }
+          lastKind=x.kind; } }
+    });
+    if(last){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),END]); }
+    // centrage
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const c of cmds){ if(c[0]<x0)x0=c[0]; if(c[0]>x1)x1=c[0]; if(c[1]<y0)y0=c[1]; if(c[1]>y1)y1=c[1]; }
+    const cx=Math.round((x0+x1)/2), cy=Math.round((y0+y1)/2); for(const c of cmds){c[0]-=cx;c[1]-=cy;}
+    // couches superposées (objets différents sur une même case de 0,25 mm) et piqûres groupées (case de 0,2 mm)
+    const g=0.25, cnt=new Map(), seen=new Map(); let oid=0;
+    for(const b of blocks) for(const x of b.objs){ oid++; if(x.kind!=='satin'&&x.kind!=='fill')continue; for(const s of x.cov){ const L=Math.hypot(s[2]-s[0],s[3]-s[1]), n=Math.max(1,Math.ceil(L/0.1));
+        for(let t=0;t<=n;t++){ const X=Math.floor((s[0]+(s[2]-s[0])*t/n)/g), Y=Math.floor((s[1]+(s[3]-s[1])*t/n)/g), key=X*100000+Y; if(seen.get(key)===oid)continue; seen.set(key,oid); cnt.set(key,(cnt.get(key)||0)+1); } } }
+    let ml=0, l3=0; const hot=[]; for(const [key,v] of cnt){ if(v>ml)ml=v; if(v>=3){l3++; if(hot.length<400) hot.push([Math.floor(key/100000)*g*10-cx,(key%100000)*g*10-cy,v]);} }
+    report.maxLayers=ml; report.layer3=l3; report.layer3mm2=+(l3*g*g).toFixed(1); report.hot=hot;
+    const holes=new Map(); for(const c of cmds) if(c[2]===STITCH){ const key=Math.floor(c[0]/2)*100000+Math.floor(c[1]/2); holes.set(key,(holes.get(key)||0)+1); }
+    for(const v of holes.values()) if(v>=8) report.clusters++;
+    return {cmds,blocks:blocks.map(b=>({pec:b.pec})),report};
+  }
+  return {digitize,edt,thin,graph,P};
+})();
 
 </script>
 <script id="zzcode" type="text/plain">/* @ts-self-types="./zigzag_editor.d.ts" */
@@ -2113,7 +2597,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let dl=null; try{ window.claude&&claude.use&&claude.use('downloads').then(d=>{dl=d}).catch(()=>{}); }catch{}
 
 // ---- réglages mémorisés (ce navigateur seulement) ----
-const KEEP=['hoop','fabric','k','minA','sm','jn','dens','ang','triple','ct','tk','bgmode','fabricColor'];
+const KEEP=['hoop','fabric','k','minA','sm','jn','dens','ang','triple','moteur','ct','tk','bgmode','fabricColor'];
 function saveSettings(){ try{ const o={}; for(const id of KEEP){const e=$(id);o[id]=e.type==='checkbox'?e.checked:e.value;} localStorage.setItem('aldn-broderie',JSON.stringify(o)); }catch{} }
 try{ const o=JSON.parse(localStorage.getItem('aldn-broderie')||'null'); if(o) for(const id of KEEP){ if(!(id in o))continue; const e=$(id); if(e.type==='checkbox')e.checked=!!o[id]; else if([...(e.options||[])].some(x=>x.value===o[id])||e.type==='range') e.value=o[id]; } }catch{}
 const outs={k:'kOut',minA:'minOut',ang:'angOut',ct:'ctOut',tk:'tkOut',sm:'smOut'};
@@ -2125,14 +2609,14 @@ const stabHint=()=>{const f=FAB[$('fabric').value]; $('stab').textContent=f?'Sta
 let worker=null, pend=new Map(), seq=0;
 try{
   const code=$('engine').textContent+`
-self.onmessage=e=>{const m=e.data;try{const r=m.op==='analyse'?ENGINE.analyse(m.a):m.op==='vector'?VECTOR.vectorize(m.a):ENGINE.build(m.a);self.postMessage({id:m.id,ok:true,r});}catch(err){self.postMessage({id:m.id,ok:false,err:String(err&&err.message||err)});}};`;
+self.onmessage=e=>{const m=e.data;try{const r=m.op==='analyse'?ENGINE.analyse(m.a):m.op==='vector'?VECTOR.vectorize(m.a):m.op==='aldn'?ALDN.digitize(m.a):ENGINE.build(m.a);self.postMessage({id:m.id,ok:true,r});}catch(err){self.postMessage({id:m.id,ok:false,err:String(err&&err.message||err)});}};`;
   worker=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
   worker.onmessage=e=>{const p=pend.get(e.data.id); if(!p)return; pend.delete(e.data.id); e.data.ok?p.res(e.data.r):p.rej(new Error(e.data.err));};
   worker.onerror=()=>{worker=null; for(const p of pend.values())p.rej(new Error('worker')); pend.clear();};
 }catch{ worker=null; }
 async function run(op,a){
   if(worker){ try{ return await new Promise((res,rej)=>{const id=++seq;pend.set(id,{res,rej});worker.postMessage({op,a,id});}); }catch(e){ if(worker)throw e; } }
-  await tick(); return op==='analyse'?E.analyse(a):op==='vector'?VECTOR.vectorize(a):E.build(a);
+  await tick(); return op==='analyse'?E.analyse(a):op==='vector'?VECTOR.vectorize(a):op==='aldn'?ALDN.digitize(a):E.build(a);
 }
 
 // ---- moteur de points ZigZag (WebAssembly dans un worker ; Apache-2.0, github.com/simpsoka/zigzag) ----
@@ -2254,7 +2738,15 @@ async function stitch(force){
     const vec=await run('vector',{labels:S.labels,W:S.W,H:S.H,res:S.res,colors:S.colors,strokes:S.strokes,sigmaMm:+$('sm').value,minArea:+$('minA').value,joinMm:+$('jn').value});
     if(job!==S.jobS||S.analysing)return; S.vec=vec; buildVecCache(); draw();
     let r=null; S.engine='';
-    if(!ZZ.dead){
+    if($('moteur').value==='aldn'){
+      busy(true,'Calcul des points (moteur ALDN)…'); const fk=FAB[$('fabric').value][1];
+      const F=Object.assign({},E.FABRICS[fk],{ul:true,ulSat:fk==='maille'?1.0:2.0});
+      const a=await run('aldn',{labels:S.labels,W:S.W,H:S.H,res:S.res,colors:S.colors,strokes:S.strokes,F,dens:+$('dens').value,angle:+$('ang').value,triple:$('triple').checked,minArea:+$('minA').value});
+      if(job!==S.jobS||S.analysing)return;
+      const warnings=[]; if(a.report.layer3mm2>=1) warnings.push('ALDN : environ '+String(a.report.layer3mm2).replace('.',',')+' mm² où 3 couches se superposent. Regarde l’aperçu avant de broder.');
+      r={blocks:a.blocks,cmds:a.cmds,chk:E.check(a.cmds,a.blocks,$('hoop').value),warnings}; S.engine='aldn'; S.engineNote='Moteur ALDN (expérimental) : fais un essai sur une chute avant la pièce finale.';
+    }
+    if(!r&&!ZZ.dead){
       busy(true,'Calcul des points (moteur ZigZag)…'); const tm=setTimeout(()=>{ if(job===S.jobS)busy(true,'Calcul des points… les motifs détaillés peuvent prendre une minute.'); },8000);
       try{ r=await stitchZZ(vec); S.engine='zz'; }
       catch(e){ if(job!==S.jobS||/annulé/.test(e.message)){ clearTimeout(tm); return; } if(e.boot){ ZZ.dead=true; S.engineNote='Le moteur ZigZag ne démarre pas sur cet appareil ('+e.message+'). Moteur de secours utilisé : résultat moins précis.'; } else { clearTimeout(tm); throw e; } }
@@ -2406,7 +2898,7 @@ function setMode(m){$('mode').value=m;document.body.classList.toggle('m-line',m=
 $('mode').addEventListener('change',()=>{setMode($('mode').value);$('modeHint').textContent='';laterA();});
 let tA=null,tS=null; const laterA=()=>{clearTimeout(tA);clearTimeout(tS);tS=null;tA=setTimeout(()=>{tA=null;analyse();},400);}; const laterS=()=>{ if(tA)return; clearTimeout(tS);tS=setTimeout(()=>{tS=null;stitch();},400);};
 for(const id of ['wmm','bgmode','k','minA','ct','tk']) $(id).addEventListener('change',laterA);
-for(const id of ['fabric','ang','triple','sm','jn','dens']) $(id).addEventListener('change',laterS);
+for(const id of ['fabric','ang','triple','sm','jn','dens','moteur']) $(id).addEventListener('change',laterS);
 function fitToHoop(retry){
   if(!S.img){return;} if(!S.chk){status('Aucun point calculé : règle d’abord l’image (fond, sensibilité, couleurs).');return;}
   const [hw,hh]=E.HOOPS[$('hoop').value], w=S.chk.w, h=S.chk.h, m=retry?12:9;
