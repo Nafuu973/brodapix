@@ -33,7 +33,21 @@ const r = ALDN.digitize({labels, W, H, res, colors: [{i: 0, pec: 20, on: true}, 
   F: Object.assign({}, ENGINE.FABRICS.standard, {ul: true, ulSat: 2.0}), dens: 0.4, triple: true, minArea: 0.6});
 const pes = Array.from(ENGINE.writePES(r.cmds, r.blocks.map(b => b.pec), 'TEST'));
 const chk = ENGINE.check(r.cmds, r.blocks, '260x160');
-process.stdout.write(JSON.stringify({cmds: r.cmds, report: r.report, alerts: chk.alerts, pes}));
+const def = k => ALDN.defaults(k, ENGINE.FABRICS.standard, 0.4, true);
+const sat = r.objects.find(o => o.kind === 'satin'), run = r.objects.find(o => o.kind === 'run'), fill = r.objects.find(o => o.kind === 'fill');
+const ok = o => !!(o && ALDN.render(o) && ALDN.render(o).pts.length > 3);
+const edits = {
+  satin_fill: ok((ALDN.convert(sat, 'fill', def) || [])[0]),
+  fill_satin: ok((ALDN.convert(fill, 'satin', def) || [])[0]),
+  fill_run: ok((ALDN.convert(fill, 'run', def) || [])[0]),
+  run_satin: ok((ALDN.convert(run, 'satin', def) || [])[0]),
+  draw_fill: ok(ALDN.fromDraw('fill', [[0, 0], [10, 0], [10, 10], [0, 10]], 0, def)),
+  draw_satin: ok(ALDN.fromDraw('satin', [[0, 0], [10, 0], [20, 5]], 3, def)),
+  split: (ALDN.split(sat, sat.g.C[Math.floor(sat.g.C.length / 2)]) || []).length === 2,
+  select: r.objects[ALDN.nearest(r.objects, sat.g.C[Math.floor(sat.g.C.length / 2)], 3)] === sat,
+};
+const kinds = {satins: 0, fills: 0, runs: 0}; for (const o of r.objects) kinds[o.kind === 'satin' ? 'satins' : o.kind === 'fill' ? 'fills' : 'runs']++;
+process.stdout.write(JSON.stringify({cmds: r.cmds, report: Object.assign(r.report, kinds), alerts: chk.alerts, pes, edits}));
 """
 
 # Encodage PEC minimal pour relire les sauts (même format que PecWriter / notre writePES).
@@ -93,8 +107,15 @@ class TestMoteurALDN(unittest.TestCase):
         self.assertGreaterEqual(rep["runs"], 1)  # l'anneau fin en point droit
 
     def test_pas_trois_couches(self):
-        # Règle : 2 couches maximum (sous-couches non comptées) ; tolérance : quelques cases de 0,25 mm.
-        self.assertLessEqual(self.r["report"]["layer3mm2"], 0.5)
+        # Règle : aucune piqûre ne traverse 2 couches d'autres objets (tolérance : 2 piqûres).
+        self.assertLessEqual(self.r["report"]["layer3"], 2)
+
+    def test_edition(self):
+        # conversions de type, dessin à la main, coupe et sélection
+        self.assertEqual({k: v for k, v in self.r["edits"].items() if not v}, {})
+
+    def test_aucune_alerte_sur_formes_simples(self):
+        self.assertEqual(self.r["alerts"], [])
 
     def test_longueurs_de_points(self):
         prev = None
