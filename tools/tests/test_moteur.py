@@ -29,7 +29,10 @@ trait(200, 70, 200, 120, 7); trait(200, 70, 170, 20, 7); trait(200, 70, 230, 20,
 trait(280, 20, 360, 120, 7); trait(360, 20, 280, 120, 7);                     // X
 for (let a = 0; a < 2 * Math.PI; a += 0.01) disque(440 + 40 * Math.cos(a), 70 + 40 * Math.sin(a), 2.5); // anneau fin
 for (let y = 200; y < 380; y++) for (let x = 40; x < 300; x++) labels[y * W + x] = 1;                  // aplat 52 x 36 mm
-const r = ALDN.digitize({labels, W, H, res, colors: [{i: 0, pec: 20, on: true}, {i: 1, pec: 5, on: true}],
+trait(320, 160, 345, 300, 7); trait(345, 300, 370, 160, 7);                   // V : coin aigu
+trait(400, 160, 400, 300, 7); trait(400, 300, 480, 300, 7);                   // L : coin droit
+const lab0 = labels.slice(); disque(450, 225, 25); for (let i = 0; i < W * H; i++) if (labels[i] === 0 && lab0[i] !== 0) labels[i] = 2; // pastille de 10 mm
+const r = ALDN.digitize({labels, W, H, res, colors: [{i: 0, pec: 20, on: true}, {i: 1, pec: 5, on: true}, {i: 2, pec: 7, on: true}],
   F: Object.assign({}, ENGINE.FABRICS.standard, {ul: true, ulSat: 2.0}), dens: 0.4, triple: true, minArea: 0.6});
 const pes = Array.from(ENGINE.writePES(r.cmds, r.blocks.map(b => b.pec), 'TEST'));
 const chk = ENGINE.check(r.cmds, r.blocks, '260x160');
@@ -46,8 +49,16 @@ const edits = {
   split: (ALDN.split(sat, sat.g.C[Math.floor(sat.g.C.length / 2)]) || []).length === 2,
   select: r.objects[ALDN.nearest(r.objects, sat.g.C[Math.floor(sat.g.C.length / 2)], 3)] === sat,
 };
+// satin fendu : petite pastille en satin, grand aplat en tatami ; aucun point d'objet au-delà de 7 mm
+const rends = r.objects.map(o => ALDN.render(o));
+const styles = r.objects.map((o, i) => o.kind === 'fill' ? (rends[i] || {}).style : null).filter(Boolean);
+let maxObj = 0; rends.forEach(x => { if (x) for (let i = 1; i < x.pts.length; i++) maxObj = Math.max(maxObj, Math.hypot(x.pts[i][0] - x.pts[i - 1][0], x.pts[i][1] - x.pts[i - 1][1])); });
+// coins : la 2e colonne s'arrête au bord de la 1re (zone exclue), et la zone suit un déplacement
+const exs = r.objects.filter(o => o.kind === 'satin' && o.g.ex && o.g.ex.length);
+const moved = exs.length ? ALDN.translate(exs[0], 5, 0) : null;
+const corner = {zones: exs.length, suit: !!(moved && moved.ex && Math.abs(moved.ex[0][0][0] - exs[0].g.ex[0][0][0] - 5) < 0.011)};
 const kinds = {satins: 0, fills: 0, runs: 0}; for (const o of r.objects) kinds[o.kind === 'satin' ? 'satins' : o.kind === 'fill' ? 'fills' : 'runs']++;
-process.stdout.write(JSON.stringify({cmds: r.cmds, report: Object.assign(r.report, kinds), alerts: chk.alerts, pes, edits}));
+process.stdout.write(JSON.stringify({cmds: r.cmds, report: Object.assign(r.report, kinds), alerts: chk.alerts, pes, edits, styles, maxObj, corner}));
 """
 
 # Encodage PEC minimal pour relire les sauts (même format que PecWriter / notre writePES).
@@ -113,6 +124,20 @@ class TestMoteurALDN(unittest.TestCase):
     def test_edition(self):
         # conversions de type, dessin à la main, coupe et sélection
         self.assertEqual({k: v for k, v in self.r["edits"].items() if not v}, {})
+
+    def test_satin_fendu(self):
+        # petite zone pleine : satin fendu (bords nets) ; grande zone : tatami
+        self.assertIn("satin", self.r["styles"])
+        self.assertIn("tatami", self.r["styles"])
+
+    def test_points_7_mm_maxi(self):
+        # les points longs sont fendus : aucun point d'objet au-delà de 7 mm
+        self.assertLessEqual(self.r["maxObj"], 7.05)
+
+    def test_coins_nets(self):
+        # aux coins, la 2e colonne s'arrête au bord de la 1re, et sa zone exclue suit les déplacements
+        self.assertGreaterEqual(self.r["corner"]["zones"], 2)
+        self.assertTrue(self.r["corner"]["suit"])
 
     def test_aucune_alerte_sur_formes_simples(self):
         self.assertEqual(self.r["alerts"], [])
