@@ -1,7 +1,7 @@
 {
   "name": "Brodapix",
   "short_name": "Brodapix",
-  "description": "Image vers fichier de broderie .PES pour Brother",
+  "description": "Numérisation de broderie .PES pour Brother, avec retouches",
   "lang": "fr",
   "id": "./",
   "start_url": "./",
