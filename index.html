@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-mAMHTwNgTtzuSrppOdYaSkDBY5gvu4J0C8jUZfyJclo=' 'sha256-lu5sMGDf6u7P5X1x6LAfFa8WmSU7pWz1AflIZbTLHs8=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-NBUxdvE9cyx1UMqWrrbg4r4iPiB1JeiVqLt8eCqZKHA=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-y6mfz2zWinXXTkoNqprsK+SCNJ9qrgl4UjmbdYRTC50=' 'sha256-D4/J4iWRMFrSxqqJte85wpzSoANZn4JncgyEGmlrWMg=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-WNgxO4NZrs3NfW7EtYbWp02NJCcPyRTSDkOe9TYyuA0=' 'sha256-d007L29g8AE7MGKeOhnQgxvR++0H6Q/pZ3GPybxdJMA=' 'sha256-BnGrwVClKjM+zRq5dZkdI7Ndxoo1kvt4QYhnHo/Xb/8=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Dépose un dessin ou une photo : Brodapix prépare les formes et crée le fichier .PES pour ta Brother. Gratuit, sans compte, dans ton navigateur.">
@@ -270,7 +270,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .c-exp .primary{min-height:54px;font-size:17px;flex:1 1 220px}
 .adv summary{display:flex;flex-direction:column;gap:2px}.adv summary .h{font-family:Inter,sans-serif}
 .adv-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.adv-sec h3{font-size:17px;margin-bottom:10px}
-@media(max-width:900px){.wrap .side{display:contents}.wrap{gap:16px}.c-img{order:1}.stage{order:2}.c-exp{order:3}.adv{order:4}.c-lim{order:5}}
+@media(max-width:900px){.wrap .side{display:contents}.wrap{gap:16px}.c-img{order:1}.stage{order:2}.c-exp{order:3}.c-ed{order:3}.adv{order:4}.c-lim{order:5}}
 .side{display:flex;flex-direction:column;gap:16px}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;border:2px dashed var(--line);border-radius:12px;text-align:center;cursor:pointer;padding:12px}
 .drop.on{border-color:var(--indigo)}
@@ -296,6 +296,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
     <label class="drop" id="drop" for="file"><strong>Choisir ou déposer une image</strong><span class="note">Photo, PNG, JPG, WebP · 25 Mo max</span></label>
     <input type="file" id="file" accept="image/*" class="sr">
     <p class="note mt8">Le reste est automatique : fond, couleurs, taille et cadre sont choisis pour toi.</p>
+    <div class="row"><button class="btn" id="startBlank" type="button">Ou commencer sans image : texte, dessin</button><label class="btn" for="edOpenF">Ouvrir un projet .ALDN</label></div>
   </div>
 
   <style>
@@ -319,6 +320,53 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
       <button class="btn" id="dlPng">Aperçu .PNG</button>
     </div>
     <p class="note mt8" id="dlMsg" role="status">Toujours un essai sur une chute du même tissu, avec le même stabilisateur.</p>
+  </div>
+
+  <style>
+  .c-ed h3{font-size:16px;margin:16px 0 8px}
+  .edbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+  .edbar .btn{min-height:40px}
+  .edbar [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .edlist{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .edlist li{display:grid;grid-template-columns:auto 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--line)}
+  .edlist li.sel{background:var(--warn)}
+  .edlist li.edc{display:block;font-size:12px;color:var(--mute);background:var(--sand);padding:4px 8px}
+  .edlist .sw{width:22px;height:22px}
+  .edlist .edn{background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:36px;padding:0}
+  .edlist input{width:20px;height:20px;accent-color:var(--acc)}
+  .edprops{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+  .edprops h3{margin-top:0}
+  .mv4 .btn{min-width:44px}
+  </style>
+  <div class="card c-ed" id="edCard" hidden>
+    <h2><span class="n">3</span>Retouches</h2>
+    <p class="note">Chaque forme est un objet : touche-le dans l’aperçu ou dans la liste pour changer son type, ses réglages ou son ordre de couture.</p>
+    <div class="edbar">
+      <button class="btn" id="edUndo" type="button">↶ Annuler</button><button class="btn" id="edRedo" type="button">↷ Rétablir</button>
+      <button class="btn" id="edAuto" type="button">Ordre auto</button><button class="btn" id="edRisk" type="button" aria-pressed="false">Zones à risque</button>
+    </div>
+    <ol class="edlist" id="edList" aria-label="Objets dans l’ordre de couture"></ol>
+    <div class="edprops" id="edProps" hidden></div>
+    <h3>Ajouter</h3>
+    <div class="edbar">
+      <button class="btn" type="button" data-tool="run" aria-pressed="false">Point droit</button><button class="btn" type="button" data-tool="satin" aria-pressed="false">Colonne satin</button><button class="btn" type="button" data-tool="fill" aria-pressed="false">Remplissage</button>
+    </div>
+    <div id="edDraw" hidden>
+      <p class="note mt8" id="edDrawMsg"></p>
+      <div class="grid"><label>Largeur du satin (mm)<input type="number" id="edSatW" value="2.5" min="0.8" max="8" step="0.5" inputmode="decimal"></label><label>Fil<select id="edDrawPec"></select></label></div>
+      <div class="edbar"><button class="btn primary" id="edDrawOk" type="button" disabled>Terminer l’objet</button><button class="btn" id="edDrawUndo" type="button">Retirer le dernier point</button><button class="btn" id="edDrawCancel" type="button">Annuler le tracé</button></div>
+    </div>
+    <div class="grid mt8">
+      <label>Texte<input type="text" id="edTxt" maxlength="40" placeholder="ALDN" spellcheck="false"></label>
+      <label>Hauteur des majuscules (mm)<input type="number" id="edTxtH" value="10" min="3" max="120" step="1" inputmode="decimal"><span class="h">5 mm minimum, 7 mm conseillé.</span></label>
+      <label>Police<select id="edTxtF"><option value="inter7">Inter gras</option><option value="inter5">Inter</option><option value="fraunces7">Fraunces gras</option><option value="sys">Police de l’appareil (gras)</option></select></label>
+      <label>Espacement<select id="edTxtSp"><option value="0.03">Serré</option><option value="0.06" selected>Normal (conseillé)</option><option value="0.12">Large</option></select></label>
+      <label>Fil<select id="edTxtPec"></select></label>
+    </div>
+    <div class="edbar"><button class="btn" id="edTxtAdd" type="button">Ajouter le texte</button></div>
+    <h3>Projet</h3>
+    <div class="edbar"><button class="btn" id="edSave" type="button">Enregistrer le projet (.ALDN)</button><label class="btn" for="edOpenF">Ouvrir un projet</label><input type="file" id="edOpenF" accept=".aldn,.json,application/json" class="sr"><button class="btn" id="edBlank" type="button">Nouveau motif vide</button></div>
+    <p class="note mt8">Le projet garde tous les objets et leurs réglages pour les retoucher plus tard. La machine lit seulement le .PES.</p>
   </div>
 
   <style>
@@ -1314,54 +1362,70 @@ const ALDN=(()=>{
     for(let i=1;i<p.length&&L<1.5;i++){ const q=from?p[i]:p[p.length-1-i]; L=Math.hypot(q[0]-a[0],q[1]-a[1]); b=q; }
     return unit(b[0]-a[0],b[1]-a[1]); }
 
-  // ---------- satin le long d'une chaîne ----------
-  function satinObj(pts,ws,o){
-    const r=resample(pts,ws,0.1), C=r.p, n=C.length, out=[];
+  // ---------- satin : rails (axe + demi-largeurs), puis points ----------
+  const r2=v=>Math.round(v*100)/100;
+  function tangents(C){ const n=C.length,T=[]; for(let i=0;i<n;i++){ const a=C[Math.max(0,i-4)], b=C[Math.min(n-1,i+4)]; T.push(unit(b[0]-a[0],b[1]-a[1])); } return T; }
+  function satinRails(pts,ws,o){
+    const r=resample(pts,ws,0.1), C=r.p, n=C.length;
     if(n<2) return null;
-    const T=[]; for(let i=0;i<n;i++){ const a=C[Math.max(0,i-4)], b=C[Math.min(n-1,i+4)]; T.push(unit(b[0]-a[0],b[1]-a[1])); }
+    const T=tangents(C);
     // bords réels : on lance un rayon de chaque côté jusqu'au bord de la forme, puis on lisse (bords nets, sans dents)
     const Wd0=medianFilter(r.w,7), HL=new Float64Array(n), HR=new Float64Array(n);
     for(let i=0;i<n;i++){ const cap=Math.min(P.satinMax/2+0.5,Wd0[i]/2*1.3+0.25), nx=-T[i][1], ny=T[i][0];
       for(const sd of [1,-1]){ let d=0; if(o.inMask) { while(d<cap&&o.inMask(C[i][0]+nx*sd*(d+0.05),C[i][1]+ny*sd*(d+0.05))) d+=0.05; } else d=Wd0[i]/2;
         if(sd>0)HL[i]=d; else HR[i]=d; } }
     const sm=(a)=>{ const m=medianFilter([...a],6), o2=[]; for(let i=0;i<n;i++){ let s2=0,c=0; for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){s2+=m[j];c++;} o2.push(s2/c); } return o2; };
-    const hl=sm(HL), hr=sm(HR), Wd=hl.map((v,i)=>v+hr[i]);
-    const st=(x,y)=>out.push([x,y]);
-    const at=(s)=>{ const i=Math.min(n-1,Math.max(0,Math.round(s/0.1))); return i; };
-    const L=(n-1)*0.1;
-    // point d'arrêt d'entrée, vers l'intérieur
-    st(C[0][0],C[0][1]); if(L>=1.8) for(const d of P.tie){ const i=at(d); st(C[i][0],C[i][1]); }
-    const wmed=[...Wd].sort((x,y)=>x-y)[n>>1];
-    // sous-couche : point central aller (+ contour si large), le satin revient
-    if(wmed>=o.ul){ const e=Math.min(0.5,L/4); const k0=at(e), k1=at(L-e);
-      const step=Math.max(1,Math.round(2.0/0.1));
-      for(let i=k0;i<=k1;i+=step) st(C[i][0],C[i][1]); st(C[k1][0],C[k1][1]);
-      if(wmed>=P.contourUl){ for(const side of [1,-1]){ const seq=side>0?range(k1,k0,-step):range(k0,k1,step);
-          for(const i of seq){ const h=Math.max(0,(side>0?hl[i]:hr[i])-0.4)*side; st(C[i][0]-T[i][1]*h,C[i][1]+T[i][0]*h); } } }
-    } else { const i=at(L); st(C[i][0],C[i][1]); }
-    // satin retour : de la fin vers le début
-    const half=(s,sd)=>{ const i=at(s); let a=hl[i], b=hr[i]; const w=a+b; if(w<P.satinMin){ const e=(P.satinMin-w)/2; a+=e; b+=e; } return (sd>0?a:b)+o.pc; };
-    const ds=o.sp/2, m=Math.max(2,Math.round(L/ds)); const lastS={'1':null,'-1':null}; let side=1;
-    for(let k=0;k<=m;k++){ const s=L-L*k/m, i=at(s), h=half(s,side), nx=-T[i][1], ny=T[i][0];
-      // raccourci côté intérieur des courbes serrées
+    let a0=0, a1=n-1; if(o.inMask){ while(a0<n-1&&!o.inMask(C[a0][0],C[a0][1])) a0++; while(a1>a0&&!o.inMask(C[a1][0],C[a1][1])) a1--; } // bouts hors de la forme : retirés
+    if(a1-a0<2) return null;
+    const hl=sm(HL), hr=sm(HR);
+    return {kind:'satin', g:{C:C.slice(a0,a1+1).map(p=>[r2(p[0]),r2(p[1])]), hl:hl.slice(a0,a1+1).map(r2), hr:hr.slice(a0,a1+1).map(r2)}};
+  }
+  // p : sp (crête à crête), pc (par côté), ul (auto|none|centre|contour|zigzag), ulW, wScale, split
+  function satinStitch(g,p){
+    const C=g.C, n=C.length; if(n<2) return null;
+    const ws=p.wScale||1, hl=g.hl.map(v=>v*ws), hr=g.hr.map(v=>v*ws), T=tangents(C);
+    const S=[0]; for(let i=1;i<n;i++) S.push(S[i-1]+Math.hypot(C[i][0]-C[i-1][0],C[i][1]-C[i-1][1]));
+    const L=S[n-1]; if(L<0.2) return null;
+    const at=s=>{ s=Math.max(0,Math.min(L,s)); let lo=0,hi=n-1; while(hi-lo>1){const m=(lo+hi)>>1; if(S[m]<=s)lo=m; else hi=m;} return (s-S[lo]<=S[hi]-s)?lo:hi; };
+    const out=[], st=q=>out.push([q[0],q[1]]), off=(i,h)=>[C[i][0]-T[i][1]*h,C[i][1]+T[i][0]*h];
+    const Wd=hl.map((v,i)=>v+hr[i]), wmed=[...Wd].sort((x,y)=>x-y)[n>>1];
+    const mode=(!p.ul||p.ul==='auto')?(wmed<(p.ulW||1.5)?'none':wmed<P.contourUl?'centre':'contour'):p.ul;
+    const tie=fromStart=>{ if(L<1.8)return; for(const d of (L>=4?P.tie:[0.7,0.3])) st(C[at(fromStart?d:L-d)]); }; // satin court : arrêt allégé
+    st(C[0]); tie(true);
+    const e=Math.min(0.5,L/4), step=2.0;
+    if(mode==='zigzag'){ let sd=1; for(let s=e;s<L-e;s+=1.0){ const i=at(s); st(off(i,sd>0?Math.max(0,hl[i]-0.5):-Math.max(0,hr[i]-0.5))); sd=-sd; } st(C[at(L-e)]); }
+    else if(mode!=='none'){ for(let s=e;s<L-e;s+=step) st(C[at(s)]); st(C[at(L-e)]);
+      if(mode==='contour'){ for(let s=L-e;s>e;s-=step){const i=at(s); st(off(i,Math.max(0,hl[i]-0.4)));} {const i=at(e); st(off(i,Math.max(0,hl[i]-0.4)));}
+        for(let s=e;s<L-e;s+=step){const i=at(s); st(off(i,-Math.max(0,hr[i]-0.4)));} {const i=at(L-e); st(off(i,-Math.max(0,hr[i]-0.4)));} } }
+    // sans sous-couche : le satin avance ; sinon il revient vers le départ
+    const fwd=mode==='none';
+    const half=(i,sd)=>{ let a=hl[i], b=hr[i]; const w=a+b; if(w<P.satinMin){ const x=(P.satinMin-w)/2; a+=x; b+=x; } return (sd>0?a:b)+(p.pc||0); };
+    // espacement automatique selon la largeur (Wilcom, ZigZag) : x1,25 sous 1,5 mm, x1,1 sous 2,5 mm, x0,92 au-delà de 5 mm
+    const ds=Math.max(0.2,p.sp||0.4)/2, auto=w=>w<1.5?1.25:w<2.5?1.1:w>5?0.92:1;
+    const stops=[0]; for(let s=0;s<L;){ const i=at(s); s+=ds*auto(hl[i]+hr[i]); stops.push(Math.min(L,s)); } if(stops[stops.length-1]<L) stops.push(L);
+    const m=stops.length-1; const lastS={'1':null,'-1':null}; let side=1;
+    for(let k=0;k<=m;k++){ const s=fwd?stops[k]:L-stops[k], i=at(s), h=half(i,side), nx=-T[i][1], ny=T[i][0];
       let hh=h*side; const px=C[i][0]+nx*hh, py=C[i][1]+ny*hh;
-      const ls=lastS[side]; if(ls&&Math.hypot(px-ls[0],py-ls[1])<0.25&&(k>>1)%2===1) hh*=0.6;
+      const ls=lastS[side]; if(ls&&Math.hypot(px-ls[0],py-ls[1])<0.25&&(k>>1)%2===1) hh*=0.6; // points raccourcis côté intérieur des courbes
       const x=C[i][0]+nx*hh, y=C[i][1]+ny*hh;
-      if(half(s,1)+half(s,-1)>P.splitAt&&out.length){ const q=out[out.length-1], u=(k%2)?0.42:0.58; st(q[0]+(x-q[0])*u,q[1]+(y-q[1])*u); }
-      st(x,y); lastS[side]=[px,py]; side=-side; }
-    st(C[0][0],C[0][1]);
-    if(L>=1.8) for(const d of P.tie){ const i=at(d); st(C[i][0],C[i][1]); }
-    return {pts:out,start:C[0],end:C[0],kind:'satin',w:wmed,cov:satinCov(C,hl,hr,o.pc)};
+      if(p.split!==false&&half(i,1)+half(i,-1)>P.splitAt&&out.length){ const q=out[out.length-1], u=(k%2)?0.42:0.58; st([q[0]+(x-q[0])*u,q[1]+(y-q[1])*u]); }
+      st([x,y]); lastS[side]=[px,py]; side=-side; }
+    if(fwd){ st(C[n-1]); tie(false); } else { st(C[0]); tie(true); }
+    return {pts:out,cov:satinCov(C,hl,hr,p.pc||0),kind:'satin'};
   }
   function range(a,b,step){ const r=[]; if(step>0){for(let i=a;i<=b;i+=step)r.push(i);} else {for(let i=a;i>=b;i+=step)r.push(i);} return r; }
   function satinCov(C,hl,hr,pc){ const segs=[]; for(let i=0;i<C.length;i+=2){ const a=C[Math.max(0,i-1)],b=C[Math.min(C.length-1,i+1)],t=unit(b[0]-a[0],b[1]-a[1]),l=hl[i]+pc,r=hr[i]+pc; segs.push([C[i][0]-t[1]*l,C[i][1]+t[0]*l,C[i][0]+t[1]*r,C[i][1]-t[0]*r]); } return segs; }
-  function runObj(pts,triple){
-    const r=resample(pts,pts.map(()=>0),0.1).p, L=(r.length-1)*0.1, n=Math.max(1,Math.round(L/P.runLen)), out=[], seq=[];
-    for(let k=0;k<=n;k++) seq.push(r[Math.min(r.length-1,Math.round(k*L/n/0.1))]);
+  function runGeom(pts){ const r=resample(pts,pts.map(()=>0),0.2).p; return {kind:'run',g:{line:rdp(r,0.05).map(q=>[r2(q[0]),r2(q[1])])}}; }
+  // p : triple, len
+  function runStitch(g,p){
+    const line=g.line; if(!line||line.length<2) return null;
+    const r=resample(line,line.map(()=>0),0.1).p, L=len(line); if(L<0.3) return null;
+    const n=Math.max(1,Math.round(L/(p.len||P.runLen))), out=[], seq=[];
+    for(let k=0;k<=n;k++) seq.push(r[Math.min(r.length-1,Math.round(k*(r.length-1)/n))]);
     out.push(seq[0]); // les points d'arrêt sont ajoutés à l'assemblage, seulement s'il y a saut ou coupe
-    for(let k=1;k<seq.length;k++){ if(triple){out.push(seq[k],seq[k-1]);} out.push(seq[k]); }
+    for(let k=1;k<seq.length;k++){ if(p.triple){out.push(seq[k],seq[k-1]);} out.push(seq[k]); }
     const segs=[]; for(let k=1;k<seq.length;k++) segs.push([seq[k-1][0],seq[k-1][1],seq[k][0],seq[k][1]]);
-    return {pts:out,start:seq[0],end:seq[seq.length-1],kind:triple?'triple':'run',cov:segs,line:seq};
+    return {pts:out,cov:segs,line:seq,kind:p.triple?'triple':'run'};
   }
 
   // ---------- remplissage tatami (rangées en cellules boustrophédon, trajets internes) ----------
@@ -1371,8 +1435,8 @@ const ALDN=(()=>{
     if(!c) return null; const mx=sx/c,my=sy/c; let a=0,b=0,d=0;
     for(let i=0;i<W*H;i++) if(inside[i]){const x=i%W-mx,y=((i/W)|0)-my;a+=x*x;b+=x*y;d+=y*y;}
     let ang=0.5*Math.atan2(2*b,a-d)*180/Math.PI; // grand axe
-    if(o.angle!=null&&o.angle>=0) ang=o.angle;
-    const r45=((ang%45)+45)%45; if(r45<10||r45>35) ang+=15;
+    const auto=!(o.angle!=null&&o.angle>=0); if(!auto) ang=o.angle;
+    const r45=((ang%45)+45)%45; if(auto&&(r45<10||r45>35)) ang+=15;
     const inAt=(x,y,ins)=>{ const X=Math.floor((x-ox)*res),Y=Math.floor((y-oy)*res); if(X<0||Y<0||X>=W||Y>=H)return false; if(!inside[Y*W+X])return false; return ins<=0||o.dist[Y*W+X]>ins*res; };
     const passes=[];
     const minDim=Math.sqrt(c)/res;
@@ -1438,6 +1502,43 @@ const ALDN=(()=>{
     out.push([e[0]+t[0]*0.6,e[1]+t[1]*0.6],e); // arrêt
     return {pts:out,start:out[0],end:out[out.length-1],kind:'fill',cov};
   }
+  // contour d'un masque -> anneaux (mm) ; anneaux -> masque (règle pair-impair)
+  function traceRings(m,W,H,res,ox,oy){
+    const next=new Map(), K=(x,y)=>y*(W+1)+x;
+    const add=(x0,y0,x1,y1)=>{ const k=K(x0,y0); let l=next.get(k); if(!l){l=[];next.set(k,l);} l.push(K(x1,y1)); };
+    const f=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&m[y*W+x];
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ if(!m[y*W+x])continue;
+      if(!f(x,y-1)) add(x,y,x+1,y); if(!f(x+1,y)) add(x+1,y,x+1,y+1); if(!f(x,y+1)) add(x+1,y+1,x,y+1); if(!f(x-1,y)) add(x,y+1,x,y); }
+    const rings=[];
+    for(const [k0,l0] of next){ while(l0.length){ const ring=[]; let k=k0, guard=0;
+        do{ ring.push(k); const l=next.get(k); if(!l||!l.length) break; k=l.pop(); } while(k!==k0&&++guard<4e6);
+        const pts=ring.map(q=>[ox+(q%(W+1))/res, oy+Math.floor(q/(W+1))/res]);
+        if(pts.length<4) continue;
+        let a=0; for(let i=0;i<pts.length;i++){ const p=pts[i],q=pts[(i+1)%pts.length]; a+=p[0]*q[1]-q[0]*p[1]; }
+        if(Math.abs(a)/2<0.2) continue;
+        const sp=rdp([...pts,pts[0]],0.05); sp.pop(); if(sp.length>=3) rings.push(sp.map(q=>[r2(q[0]),r2(q[1])])); } }
+    return rings;
+  }
+  function rasterRings(rings,res){
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const R of rings) for(const p of R){ if(p[0]<x0)x0=p[0]; if(p[0]>x1)x1=p[0]; if(p[1]<y0)y0=p[1]; if(p[1]>y1)y1=p[1]; }
+    if(!(x1>x0&&y1>y0)) return null;
+    const ox=x0-0.3, oy=y0-0.3, W=Math.ceil((x1-ox+0.3)*res), H=Math.ceil((y1-oy+0.3)*res);
+    if(W*H>2.5e7) return null;
+    const mask=new Uint8Array(W*H), xs=[];
+    for(let Y=0;Y<H;Y++){ const yc=oy+(Y+0.5)/res; xs.length=0;
+      for(const R of rings) for(let i=0;i<R.length;i++){ const a=R[i], b=R[(i+1)%R.length]; if((a[1]<=yc)!==(b[1]<=yc)) xs.push(a[0]+(yc-a[1])*(b[0]-a[0])/(b[1]-a[1])); }
+      xs.sort((p,q)=>p-q);
+      for(let i=0;i+1<xs.length;i+=2){ const X0=Math.max(0,Math.ceil((xs[i]-ox)*res-0.5)), X1=Math.min(W-1,Math.floor((xs[i+1]-ox)*res-0.5)); for(let X=X0;X<=X1;X++) mask[Y*W+X]=1; } }
+    return {mask,W,H,ox,oy};
+  }
+  function fillGeom(inside,ox,oy,W,H,res){ const rings=traceRings(inside,W,H,res,ox,oy); return rings.length?{kind:'fill',g:{rings}}:null; }
+  // p : angle (null = auto), sp (entre rangées), len, ul, ulSp, pc
+  function fillStitch(g,p){
+    const R=rasterRings(g.rings,P.fres); if(!R) return null;
+    const out=new Uint8Array(R.W*R.H); for(let i=0;i<out.length;i++) out[i]=R.mask[i]?0:1;
+    const f=fillObj(R.mask,R.ox,R.oy,R.W,R.H,P.fres,{sp:Math.max(0.15,p.sp||0.3),len:p.len||3,pcFill:p.pc||0,ul:p.ul!==false,ulSp:p.ulSp||1.5,angle:p.angle,dist:edt(out,R.W,R.H)});
+    return f?{pts:f.pts,cov:f.cov,kind:'fill'}:null;
+  }
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
   function rdp(pts,eps){ if(pts.length<3)return pts; const a=pts[0],b=pts[pts.length-1]; let bi=0,bd=0;
     for(let i=1;i<pts.length-1;i++){ const d=distSeg(pts[i],a,b); if(d>bd){bd=d;bi=i;} }
@@ -1454,12 +1555,17 @@ const ALDN=(()=>{
       ang[i]=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])))*180/Math.PI; }
     for(let i=1;i<n-1;i++){ if(ang[i]<60)continue; let isMax=true; const k=Math.max(3,Math.round(ww[i]/0.2));
       for(let j=Math.max(0,i-k);j<=Math.min(n-1,i+k);j++) if(ang[j]>ang[i]||(ang[j]===ang[i]&&j<i)){isMax=false;break;}
-      if(isMax&&(!cut.length||(i-cut[cut.length-1])*0.2>ww[i])&&i*0.2>ww[i]/2&&(n-1-i)*0.2>ww[i]/2) cut.push(i); }
+      if(isMax&&(!cut.length||(i-cut[cut.length-1])*0.2>2.5*ww[i])&&i*0.2>ww[i]&&(n-1-i)*0.2>ww[i]) cut.push(i); } // coins assez espacés : sinon 3 couches entre deux coins proches
     if(!cut.length) return [{pts,w}];
     const out=[]; let s0=0;
+    // coin ouvert : la 1re colonne dépasse d'une demi-largeur, la 2e part de son bord.
+    // coin aigu (moins de 60° entre les traits) : la 1re va jusqu'à la pointe, la 2e part là où elle ne recouvre plus la 1re
+    const turn=i=>{ const k=Math.max(3,Math.round(2*ww[i]/0.2)), a0=p[Math.max(0,i-k)], b0=p[Math.min(n-1,i+k)], a=unit(p[i][0]-a0[0],p[i][1]-a0[1]), b=unit(b0[0]-p[i][0],b0[1]-p[i][1]);
+      return Math.max(ang[i],Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])))*180/Math.PI); }; // angle mesuré sur 2 largeurs : le squelette arrondit les pointes
+    const geo=i=>{ const hw=ww[i]/2, th=Math.max(15,180-turn(i))*Math.PI/180; return th<Math.PI/3?{ext:Math.min(4*hw,hw/Math.sin(th/2)),trim:-Math.min(4*hw,hw/Math.sin(th/2))}:{ext:hw,trim:hw-o.overlap}; }; // aigu : les deux colonnes vont jusqu'à la pointe (coupées au bord de la forme), le recouvrement est retiré à l'assemblage
     for(let c=0;c<=cut.length;c++){ const e=c<cut.length?cut[c]:n-1; let seg={pts:p.slice(s0,e+1),w:ww.slice(s0,e+1)};
-      if(c>0){ const hw=ww[s0]/2; seg=trimStart(seg.pts,seg.w,Math.max(0,hw-o.overlap)); }
-      if(c<cut.length){ seg=extendEnd(seg.pts,seg.w,ww[e]/2); }
+      if(c>0){ const t=geo(s0).trim; if(t>=0) seg=trimStart(seg.pts,seg.w,Math.min(t,len(seg.pts)*0.6)); else { const r0=extendEnd([...seg.pts].reverse(),[...seg.w].reverse(),-t); seg={pts:r0.pts.reverse(),w:r0.w.reverse()}; } }
+      if(c<cut.length){ seg=extendEnd(seg.pts,seg.w,geo(e).ext); }
       if(seg.pts.length>=2&&len(seg.pts)>=0.4) out.push(seg); s0=e; }
     return out;
   }
@@ -1529,8 +1635,8 @@ const ALDN=(()=>{
       } else { let bw=-1; inc.forEach((x,i)=>{const w=medW(x.c); if(w>bw){bw=w;mainI=i;}});
         const m2=inc[mainI]; m2.c.ext[m2.e]=Math.max(m2.c.ext[m2.e],nd.r); mains.push({d:m2.c.dir[m2.e],hw:medW(m2.c)/2}); inc.splice(mainI,1); }
       // une branche qui part d'un trait principal commence quand son axe sort de ce trait (2 couches maxi)
-      for(const x of inc){ const di=x.c.dir[x.e]; let d=0;
-        for(const m of mains){ const th=Math.acos(Math.max(-1,Math.min(1,Math.abs(di[0]*m.d[0]+di[1]*m.d[1])))); d=Math.max(d,m.hw/Math.max(0.35,Math.sin(th))-o.overlap); }
+      for(const x of inc){ const di=x.c.dir[x.e], hwx=medW(x.c)/2; let d=0;
+        for(const m of mains){ const cs=Math.min(1,Math.abs(di[0]*m.d[0]+di[1]*m.d[1])), sn=Math.sqrt(1-cs*cs); d=Math.max(d,(m.hw+(sn<0.7?hwx*cs:0))/Math.max(0.35,sn)-o.overlap); } // angle aigu : la branche part quand son bord quitte le trait principal
         x.c.cut[x.e]=Math.max(x.c.cut[x.e],Math.min(d,len(x.c.pts)*0.45)); }
       // départ des autres branches : bord de la jonction moins le recouvrement, sans se chevaucher entre elles
       for(let i=0;i<inc.length;i++){ const x=inc[i], hw=medW(x.c)/2; let d=mains.length?0:Math.max(0,nd.r-o.overlap);
@@ -1557,47 +1663,78 @@ const ALDN=(()=>{
         const q=[p[0]-d[0]*ex,p[1]-d[1]*ex]; if(e){pts=[...pts,q];w=[...w,ww];} else {pts=[q,...pts];w=[ww,...w];} }
       if(len(pts)<0.4) continue;
       if(wm<P.tripleMax&&len(pts)<1.2) continue; // miette de trait : ignorée
-      if(wm<P.runMax) objs.push(runObj(pts,false));
-      else if(wm<P.tripleMax) objs.push(runObj(pts,o.triple));
-      else for(const pc of splitCorners(pts,w,o)){ const s=satinObj(pc.pts,pc.w,o); if(s) objs.push(s); }
+      if(wm<P.runMax) objs.push(runGeom(pts));
+      else if(wm<P.tripleMax){ const r=runGeom(pts); r.triple=true; objs.push(r); }
+      else { const pcs=splitCorners(pts,w,o); for(const pc of pcs){ if(pcs.length===1&&len(pc.pts)<1.5*wm&&!c.thru&&!o.keepStubs) continue; const s=satinRails(pc.pts,pc.w,o); if(s) objs.push(s); } } // moignon plus court que large : satin en éventail, laissé au remplissage des trous
     }
     return objs.filter(Boolean);
   }
 
   // plus court chemin sur les points droits déjà cousus (bouts à moins de 0,3 mm = même nœud), 25 mm maxi
   function travelPath(from,left,sewn){
-    const pts=[], key=(p)=>{ for(let i=0;i<pts.length;i++) if(Math.hypot(pts[i][0]-p[0],pts[i][1]-p[1])<0.3) return i; pts.push(p); return pts.length-1; };
+    const pts=[], key=(p)=>{ for(let i=0;i<pts.length;i++) if(Math.hypot(pts[i][0]-p[0],pts[i][1]-p[1])<0.6) return i; pts.push(p); return pts.length-1; };
     const adj=new Map(), add=(a,b,line)=>{ if(!adj.has(a))adj.set(a,[]); adj.get(a).push([b,line]); };
     for(const o of sewn){ const a=key(o.line[0]), b=key(o.line[o.line.length-1]); add(a,b,o.line); add(b,a,[...o.line].reverse()); }
-    const s0=pts.findIndex(p=>Math.hypot(p[0]-from[0],p[1]-from[1])<0.3); if(s0<0) return null;
+    const s0=pts.findIndex(p=>Math.hypot(p[0]-from[0],p[1]-from[1])<0.6); if(s0<0) return null;
     const dist=new Map([[s0,0]]), prev=new Map(), Q=[s0], done=new Set();
     while(Q.length){ Q.sort((x,y)=>dist.get(x)-dist.get(y)); const u=Q.shift(); if(done.has(u))continue; done.add(u);
       for(const [v,line] of adj.get(u)||[]){ const nd=dist.get(u)+len(line); if(nd>25)continue; if(!dist.has(v)||nd<dist.get(v)){ dist.set(v,nd); prev.set(v,[u,line]); Q.push(v); } } }
     let best=null;
     for(const o of left){ for(const [p,rev] of [[o.start,false],[o.end,true]]){ if(rev&&o.kind==='fill')continue;
-        for(const [n,dn] of dist){ if(n===s0)continue; if(Math.hypot(pts[n][0]-p[0],pts[n][1]-p[1])<0.3&&(!best||dn<best.d)) best={d:dn,n,obj:o,rev}; } } }
+        for(const [n,dn] of dist){ if(n===s0)continue; if(Math.hypot(pts[n][0]-p[0],pts[n][1]-p[1])<0.6&&(!best||dn<best.d)) best={d:dn,n,obj:o,rev}; } } }
     if(!best) return null;
     const lines=[]; for(let v=best.n;v!==s0;){ const [u,line]=prev.get(v); lines.unshift(line); v=u; }
     const path=[]; for(const line of lines) for(let i=1;i<line.length;i++) path.push(line[i]);
     return {path,obj:best.obj,rev:best.rev};
   }
   // ---------- assemblage ----------
-  function digitize(a){
-    const {labels,W,H,res}=a, F=a.F||{sp:0.3,len:2.8,pc:0.3,ul:true,ulSp:1.2,spSat:0.38,pcSat:0.3,ulSat:1.0};
-    const k=Math.max(1,Math.ceil(P.fres/res)), fr=res*k, dens=(a.dens||0.4)/0.4;
-    const o={sp:F.sp*dens, len:F.len, pcFill:F.pc, ul:F.ul, ulSp:F.ulSp, spSat:F.spSat*dens, pc:F.pcSat, ulSatW:F.ulSat, triple:a.triple!==false, overlap:P.overlap, push:P.push, angle:a.angle};
-    const blocks=[], report={objects:0,fills:0,satins:0,runs:0,maxLayers:0,clusters:0};
-    // masque d'encre (mode trait : aplats + traits mesurés)
+  let SEQ=0; const nid=()=>'o'+Date.now().toString(36)+(SEQ++).toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  // réglages par défaut d'un type d'objet, d'après le tissu (F = engine FABRICS + ul/ulSat) et la densité choisie
+  function defaults(kind,F,dens,triple){
+    F=F||{sp:0.3,len:2.8,pc:0.3,ulSp:1.2,spSat:0.38,pcSat:0.3,ulSat:1.0}; const k=(dens||0.4)/0.4;
+    if(kind==='satin') return {sp:r2(F.spSat*k),pc:F.pcSat,ul:'auto',ulW:F.ulSat||1.5,wScale:1,split:true};
+    if(kind==='fill') return {angle:null,sp:r2(F.sp*k),len:F.len,ul:true,ulSp:F.ulSp,pc:F.pc};
+    return {triple:!!triple,len:P.runLen};
+  }
+  const covOf=d=>{ if(d.kind==='satin') return satinCov(d.g.C,d.g.hl,d.g.hr,0); const L=d.g.line||[], s=[]; for(let i=1;i<L.length;i++) s.push([L[i-1][0],L[i-1][1],L[i][0],L[i][1]]); return s; };
+  function ends(o){ if(o.kind==='satin'){const C=o.g.C;return [C[0],C[C.length-1]];} if(o.kind==='run'){const L=o.g.line;return [L[0],L[L.length-1]];} const R=o.g.rings[0]; return [R[0],R[0]]; }
+  // ordre automatique : couleurs dans l'ordre donné, aplats d'abord, puis traits enchaînés comme un tracé continu
+  // (bout qui touche d'abord, sinon trajet sur les points droits déjà cousus, sinon le plus proche : coupe)
+  function autoOrder(objs,colorKey,colorOrder){
+    const out=[]; let last=null; const groups=new Map();
+    for(const o of objs){ const k=colorKey(o); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(o); }
+    const keys=[...colorOrder.filter(k=>groups.has(k)),...[...groups.keys()].filter(k=>!colorOrder.includes(k))];
+    const exitOf=(o,a,b,fromA)=>{ if(o.kind==='fill') return b; const ul=o.kind==='satin'&&(o.p.ul&&o.p.ul!=='auto'?o.p.ul!=='none':Math.min(...o.g.hl.map((v,i)=>v+o.g.hr[i]))>=(o.p.ulW||1.5)); return ul?(fromA?a:b):(fromA?b:a); };
+    for(const k of keys){ const g=groups.get(k), sewn=[];
+      for(const part of [g.filter(o=>o.kind==='fill'),g.filter(o=>o.kind!=='fill')]){ const left=[...part];
+        while(left.length){ let bi=0,bd=Infinity,fromA=true;
+          left.forEach((o,i)=>{ const [a,b]=ends(o); const da=last?Math.hypot(a[0]-last[0],a[1]-last[1]):0, db=last?Math.hypot(b[0]-last[0],b[1]-last[1]):Infinity;
+            if(da<bd){bd=da;bi=i;fromA=true;} if(o.kind!=='fill'&&db<bd){bd=db;bi=i;fromA=false;} });
+          if(last&&bd>P.trimMin&&sewn.length){ const tr=travelPath(last,left.map(o=>{const [a,b]=ends(o);return {start:a,end:b,kind:o.kind,o};}),sewn);
+            if(tr){ bi=left.indexOf(tr.obj.o); fromA=!tr.rev; } }
+          const o=left.splice(bi,1)[0]; out.push(o); const [a,b]=ends(o); last=exitOf(o,a,b,fromA);
+          if(o.kind==='run') sewn.push({line:o.g.line}); } } }
+    return out;
+  }
+  // ---------- analyse : image (labels) -> objets éditables ----------
+  function analyse(a){
+    const {labels,W,H,res}=a, F=a.F, dens=a.dens||0.4;
+    const k=Math.max(1,Math.ceil(P.fres/res)), fr=res*k;
+    const saveP={runMax:P.runMax,tripleMax:P.tripleMax}; if(a.runMax!=null)P.runMax=a.runMax; if(a.tripleMax!=null)P.tripleMax=a.tripleMax;
+    const o={overlap:P.overlap,push:P.push};
+    const objects=[];
     const strokesMask=(ci)=>{ if(!a.strokes||ci!==0) return null; const m=new Uint8Array(W*H);
       for(const s of a.strokes){ const r=Math.max(0.5,s.w*res/2); for(let i=1;i<s.pts.length;i++){ const A=s.pts[i-1],B=s.pts[i],L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(1,Math.ceil(L*res*2));
           for(let t=0;t<=n;t++){ const x=(A[0]+(B[0]-A[0])*t/n)*res, y=(A[1]+(B[1]-A[1])*t/n)*res;
             for(let Y=Math.floor(y-r);Y<=Math.ceil(y+r);Y++)for(let X=Math.floor(x-r);X<=Math.ceil(x+r);X++){ if(X<0||Y<0||X>=W||Y>=H)continue; if((X+0.5-x)**2+(Y+0.5-y)**2<=r*r) m[Y*W+X]=1; } } } }
       return m; };
-    for(let ci=0;ci<a.colors.length;ci++){ const col=a.colors[ci]; if(col.on===false) continue;
+    try{
+    for(let ci=0;ci<a.colors.length;ci++){ const col=a.colors[ci];
+      const mk=(d,extra)=>{ if(!d) return; const p=defaults(d.kind,F,dens,d.kind==='run'?(d.triple&&a.triple!==false):false); if(d.noUl) p.ul=false;
+        objects.push({id:nid(),kind:d.kind,ci:col.i,pec:col.pec,on:true,dir:'auto',grp:null,p,g:d.g,...(extra||{})}); };
       const cm=new Uint8Array(W*H); for(let i=0;i<W*H;i++) if(labels[i]===col.i) cm[i]=1;
       const sm=strokesMask(ci); if(sm) for(let i=0;i<W*H;i++) if(sm[i]) cm[i]=1;
       const comps=components(cm,W,H).list.filter(c=>c.px.length/(res*res)>=(a.minArea||P.minArea));
-      const objs=[];
       for(const c of comps){
         const [bx0,by0,bx1,by1]=c.bbox, pad=2, cw=(bx1-bx0+1+2*pad), chh=(by1-by0+1+2*pad);
         const cmask=new Float32Array(cw*chh); for(const p of c.px){ cmask[((p/W|0)-by0+pad)*cw+(p%W-bx0+pad)]=1; }
@@ -1610,79 +1747,171 @@ const ALDN=(()=>{
         const dist=edt(out,FW,FH), R=P.satinMax/2*fr;
         const ero=new Uint8Array(FW*FH); let any=false; for(let i=0;i<FW*FH;i++) if(dist[i]>R){ero[i]=1;any=true;}
         let core=null;
-        if(any){ const d2=edt(ero,FW,FH); core=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) if(fm[i]&&d2[i]<=R+0.5) core[i]=1;
+        if(any&&!a.noFill){ const d2=edt(ero,FW,FH); core=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) if(fm[i]&&d2[i]<=R+0.5) core[i]=1;
           const cc=components(core,FW,FH); for(const q of cc.list) if(q.px.length/(fr*fr)<P.minCore) for(const p of q.px) core[p]=0; }
-        if(core){ const cc=components(core,FW,FH);
-          for(const q of cc.list){ const ins=new Uint8Array(FW*FH); for(const p of q.px) ins[p]=1;
-            const f=fillObj(ins,ox,oy,FW,FH,fr,{...o,dist}); if(f){objs.push(f);report.fills++;} } }
+        if(core){ for(const q of components(core,FW,FH).list){ const ins=new Uint8Array(FW*FH); for(const p of q.px) ins[p]=1; mk(fillGeom(ins,ox,oy,FW,FH,fr)); } }
         const sm2=new Uint8Array(FW*FH); let ns=0; for(let i=0;i<FW*FH;i++) if(fm[i]&&!(core&&core[i])){sm2[i]=1;ns++;}
-        if(ns/(fr*fr)>=0.3){ // petits bouts isolés supprimés
-          const cs=components(sm2,FW,FH); for(const q of cs.list) if(q.px.length/(fr*fr)<0.3) for(const p of q.px) sm2[p]=0;
-          const inMask=(x,y)=>{ const X=Math.floor((x-ox)*fr), Y=Math.floor((y-oy)*fr); return X>=0&&Y>=0&&X<FW&&Y<FH&&fm[Y*FW+X]===1; };
-          const so=strokeObjs(sm2,dist,core,FW,FH,fr,ox,oy,{...o,ul:o.ulSatW,inMask});
-          for(const s of so){ objs.push(s); if(s.kind==='satin')report.satins++; else report.runs++; }
-          // trous : parties de la forme qu'aucune colonne ne couvre (zones en patate) -> remplissage tatami
-          const cov=new Uint8Array(FW*FH), mark=(x,y,r)=>{ const X0=Math.floor((x-ox)*fr-r),X1=Math.ceil((x-ox)*fr+r),Y0=Math.floor((y-oy)*fr-r),Y1=Math.ceil((y-oy)*fr+r);
-            for(let Y=Math.max(0,Y0);Y<=Math.min(FH-1,Y1);Y++)for(let X=Math.max(0,X0);X<=Math.min(FW-1,X1);X++) cov[Y*FW+X]=1; };
-          for(const s of so) for(const g of s.cov){ const L=Math.hypot(g[2]-g[0],g[3]-g[1]), n=Math.max(1,Math.ceil(L/0.05)); for(let t=0;t<=n;t++) mark(g[0]+(g[2]-g[0])*t/n,g[1]+(g[3]-g[1])*t/n,s.kind==='satin'?1.5:2.5); }
-          const gap=new Uint8Array(FW*FH); let ng=0; for(let i=0;i<FW*FH;i++) if(sm2[i]&&!cov[i]){gap[i]=1;ng++;}
-          if(ng/(fr*fr)>=1.0){ const dg=edt(Uint8Array.from(gap,v=>v?0:1),FW,FH); // ouverture : on garde les trous d'au moins 0,8 mm de large
-            const core2=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) if(gap[i]&&dg[i]>0.4*fr) core2[i]=1;
-            for(const q of components(core2,FW,FH).list){ const one=new Uint8Array(FW*FH); for(const p of q.px) one[p]=1;
-              const d2=edt(one,FW,FH), ins=new Uint8Array(FW*FH); let a2=0;
-              for(let i=0;i<FW*FH;i++) if(fm[i]&&d2[i]<=(0.4+o.overlap)*fr+0.5){ins[i]=1;a2++;}
-              if(a2/(fr*fr)<1.0) continue;
-              const f=fillObj(ins,ox,oy,FW,FH,fr,{...o,dist,ul:false}); if(f){objs.push(f);report.fills++;} } } }
+        if(ns/(fr*fr)<0.3) continue;
+        const cs=components(sm2,FW,FH); for(const q of cs.list) if(q.px.length/(fr*fr)<0.3) for(const p of q.px) sm2[p]=0;
+        const inMask=(x,y)=>{ const X=Math.floor((x-ox)*fr), Y=Math.floor((y-oy)*fr); return X>=0&&Y>=0&&X<FW&&Y<FH&&fm[Y*FW+X]===1; };
+        const so=strokeObjs(sm2,dist,core,FW,FH,fr,ox,oy,{...o,inMask});
+        for(const d of so) mk(d);
+        if(a.noFill) continue;
+        // trous : parties de la forme qu'aucune colonne ne couvre (zones en patate) -> remplissage tatami
+        const cov=new Uint8Array(FW*FH), mark=(x,y,r)=>{ const X0=Math.floor((x-ox)*fr-r),X1=Math.ceil((x-ox)*fr+r),Y0=Math.floor((y-oy)*fr-r),Y1=Math.ceil((y-oy)*fr+r);
+          for(let Y=Math.max(0,Y0);Y<=Math.min(FH-1,Y1);Y++)for(let X=Math.max(0,X0);X<=Math.min(FW-1,X1);X++) cov[Y*FW+X]=1; };
+        for(const d of so) for(const g of covOf(d)){ const L=Math.hypot(g[2]-g[0],g[3]-g[1]), n=Math.max(1,Math.ceil(L/0.05)); for(let t=0;t<=n;t++) mark(g[0]+(g[2]-g[0])*t/n,g[1]+(g[3]-g[1])*t/n,d.kind==='satin'?1.5:2.5); }
+        const gap=new Uint8Array(FW*FH); let ng=0; for(let i=0;i<FW*FH;i++) if(sm2[i]&&!cov[i]){gap[i]=1;ng++;}
+        if(ng/(fr*fr)>=1.0){ const dg=edt(Uint8Array.from(gap,v=>v?0:1),FW,FH); // ouverture : on garde les trous d'au moins 0,8 mm de large
+          const core2=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) if(gap[i]&&dg[i]>0.6*fr) core2[i]=1;
+          for(const q of components(core2,FW,FH).list){ if(q.px.length/(fr*fr)<1.0) continue;
+            // calcul limité au cadre du trou (agrandi de 1 mm)
+            const m=Math.ceil(1.0*fr), bx0=Math.max(0,q.bbox[0]-m), by0=Math.max(0,q.bbox[1]-m), bx1=Math.min(FW-1,q.bbox[2]+m), by1=Math.min(FH-1,q.bbox[3]+m), bw=bx1-bx0+1, bh=by1-by0+1;
+            const one=new Uint8Array(bw*bh); for(const p of q.px) one[((p/FW|0)-by0)*bw+(p%FW-bx0)]=1;
+            const d2=edt(one,bw,bh), ins=new Uint8Array(FW*FH); let a2=0;
+            for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){ const i=(y+by0)*FW+x+bx0; if(fm[i]&&d2[y*bw+x]<=(0.6+P.overlap)*fr+0.5){ins[i]=1;a2++;} }
+            if(a2/(fr*fr)<1.5) continue;
+            const fg=fillGeom(ins,ox,oy,FW,FH,fr); if(fg){ fg.noUl=true; mk(fg); } } }
       }
-      if(objs.length){ blocks.push({pec:col.pec,objs}); report.objects+=objs.length; }
     }
-    // ordre : aplats d'abord, puis traits ; plus proche voisin ; un objet peut se coudre dans l'autre sens
-    const cmds=[]; let last=null, first=true;
+    } finally { P.runMax=saveP.runMax; P.tripleMax=saveP.tripleMax; }
+    const ordered=autoOrder(objects,ob=>ob.ci,a.colors.map(c=>c.i));
+    return {objects:ordered,center:bboxCenter(ordered)};
+  }
+  function bboxCenter(objs){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; const g=p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];};
+    for(const o of objs){ if(o.kind==='satin')o.g.C.forEach(g); else if(o.kind==='run')o.g.line.forEach(g); else o.g.rings.forEach(R=>R.forEach(g)); }
+    return x1>=x0?[r2((x0+x1)/2),r2((y0+y1)/2)]:[0,0]; }
+  function render(o){ try{ return o.kind==='satin'?satinStitch(o.g,o.p):o.kind==='run'?runStitch(o.g,o.p):fillStitch(o.g,o.p); }catch(e){ return null; } }
+
+  // ---------- assemblage : objets dans l'ordre donné -> commandes machine (0,1 mm) ----------
+  // opt : center [x,y] mm, trimMin mm, pecOf(objet) -> n° de fil PEC ou null (objet masqué), keepOverlap (pas de suppression des recouvrements)
+  function assemble(objs,rends,opt){
+    opt=opt||{}; const trimMin=opt.trimMin||P.trimMin;
+    let cmds=[]; const blocks=[], ranges=new Array(objs.length).fill(null); let last=null;
     const put=(p,f)=>{ if(f===STITCH&&last){ const d=Math.hypot(p[0]-last[0],p[1]-last[1]); if(d>P.maxJump){ const n=Math.ceil(d/7), a0=last; for(let i=1;i<n;i++) cmds.push([Math.round((a0[0]+(p[0]-a0[0])*i/n)*10),Math.round((a0[1]+(p[1]-a0[1])*i/n)*10),STITCH]); } }
       cmds.push([Math.round(p[0]*10),Math.round(p[1]*10),f]); if(f!==TRIM&&f!==CC&&f!==END) last=p; };
     let lastKind=null, prevSt=null;
-    const tieOff=()=>{ if((lastKind==='run'||lastKind==='triple')&&prevSt&&last){ const u=unit(prevSt[0]-last[0],prevSt[1]-last[1]), e=last; put([e[0]+u[0]*0.7,e[1]+u[1]*0.7],STITCH); put([e[0]+u[0]*0.3,e[1]+u[1]*0.3],STITCH); } };
+    const tieOff=()=>{ if((lastKind==='run'||lastKind==='triple')&&prevSt&&last){ const u=unit(prevSt[0]-last[0],prevSt[1]-last[1]), e=last; put([e[0]+u[0]*0.8,e[1]+u[1]*0.8],STITCH); put([e[0]+u[0]*0.3,e[1]+u[1]*0.3],STITCH); } };
     const jumpTo=(p,trim)=>{ if(!last){put(p,JUMP);return;} const d=Math.hypot(p[0]-last[0],p[1]-last[1]); if(d<0.05)return;
       if(trim){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),TRIM]); }
-      const n=Math.max(1,Math.ceil(d/P.maxJump)), a0=last; for(let i=1;i<=n;i++) put([a0[0]+(p[0]-a0[0])*i/n,a0[1]+(p[1]-a0[1])*i/n],JUMP); };
-    let sewn=[];
-    blocks.forEach((b,bi)=>{ sewn=[];
-      if(bi>0&&last){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),CC]); }
-      const fills=b.objs.filter(x=>x.kind==='fill'), rest=b.objs.filter(x=>x.kind!=='fill');
-      for(const group of [fills,rest]){ const left=[...group];
-        while(left.length){ let bi2=0,bd=Infinity,rv=false;
-          left.forEach((x,i)=>{ const ds=last?Math.hypot(x.start[0]-last[0],x.start[1]-last[1]):0, de=last?Math.hypot(x.end[0]-last[0],x.end[1]-last[1]):0;
-            if(ds<bd){bd=ds;bi2=i;rv=false;} if(x.kind!=='fill'&&de<bd){bd=de;bi2=i;rv=true;} });
-          let x=left[bi2], pts=rv?[...x.pts].reverse():x.pts;
-          let d=last?Math.hypot(pts[0][0]-last[0],pts[0][1]-last[1]):0;
-          // trajet caché : plutôt que sauter et couper, on repasse sur des points droits déjà cousus
-          if(last&&d>(a.trimMin||P.trimMin)&&sewn.length){ const tr=travelPath(last,left,sewn); if(tr){ x=tr.obj; bi2=left.indexOf(x); pts=tr.rev?[...x.pts].reverse():x.pts;
-              for(const q of tr.path) if(Math.hypot(q[0]-last[0],q[1]-last[1])>=P.minStitch) put(q,STITCH); d=Math.hypot(pts[0][0]-last[0],pts[0][1]-last[1]); } }
-          left.splice(bi2,1); if(x.line) sewn.push(x);
-          const jumped=!last||d>0.3; jumpTo(pts[0],d>(a.trimMin||P.trimMin));
-          let seq2=pts;
-          if(jumped&&(x.kind==='run'||x.kind==='triple')&&pts.length>1){ // arrêt d'entrée sans repiquer le même trou
-            const A=pts[0],B=pts[1],L1=Math.hypot(B[0]-A[0],B[1]-A[1]); if(L1>1.2){ const u=unit(B[0]-A[0],B[1]-A[1]); seq2=[A,[A[0]+u[0]*1.0,A[1]+u[1]*1.0],[A[0]+u[0]*0.4,A[1]+u[1]*0.4],...pts.slice(1)]; } }
-          // filtre des points trop courts (garde le premier et le dernier)
-          let prev=null; for(let i=0;i<seq2.length;i++){ const p=seq2[i]; if(prev&&i<seq2.length-1&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<P.minStitch&&!(jumped&&i<=2))continue;
-            if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<0.05)continue; prevSt=prev; put(p,STITCH); prev=p; }
-          lastKind=x.kind; } }
-    });
+      const n=Math.max(1,Math.ceil(d/P.maxJump)), a0=last; for(let i=1;i<=n;i++) put(i===n?p:[a0[0]+(p[0]-a0[0])*i/n,a0[1]+(p[1]-a0[1])*i/n],JUMP); };
+    // carte des couches : nombre d'objets (satin, remplissage) dont les points passent dans chaque case de 0,25 mm
+    const G=0.25, OFF=20000, cnt=new Map(), seen=new Map(), kc=(x,y)=>(Math.floor(x/G)+OFF)*65536+(Math.floor(y/G)+OFF);
+    const addSegs=(pts,oid)=>{ for(let i=1;i<pts.length;i++){ const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/0.1));
+        for(let t=0;t<=n;t++){ const key=kc(a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n); if(seen.get(key)===oid)continue; seen.set(key,oid); cnt.set(key,(cnt.get(key)||0)+1); } } };
+    const frac2=(a,b,m=2)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/0.1)); let c=0; for(let t=0;t<=n;t++) if((cnt.get(kc(a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n))||0)>=m) c++; return c/(n+1); };
+    // supprime les piqûres d'un objet là où deux objets couvrent déjà le tissu (jamais 3 couches)
+    const removeOverlap=pts=>{ if(opt.keepOverlap||pts.length<3) return pts; const out=[pts[0]];
+      for(let i=1;i<pts.length-1;i++){ const p=pts[i], q=out[out.length-1], nx=pts[i+1];
+        const c2=(cnt.get(kc(p[0],p[1]))||0)>=2, dqn=Math.hypot(nx[0]-q[0],nx[1]-q[1]);
+        if(c2&&(dqn<=1.0||(dqn<=7&&frac2(q,p,1)>=0.7&&frac2(p,nx,1)>=0.7))) continue;
+        if(dqn<=1.0&&(cnt.get(kc(p[0],p[1]))||0)>=1&&frac2(q,p,1)>=0.85&&frac2(p,nx,1)>=0.85) continue; // barreau de satin entièrement sur un objet déjà cousu : inutile (le bord garde son recouvrement) // piqûre sur 2 couches, ses points passent sur du tissu déjà couvert : inutile
+        out.push(p); }
+      out.push(pts[pts.length-1]); return out; };
+    let curPec=null, sewn=[]; const used=[], pen3=new Map();
+    for(let oi=0;oi<objs.length;oi++){ const x=objs[oi], r=rends[oi]; if(!r||!r.pts||r.pts.length<2) continue;
+      const pec=opt.pecOf?opt.pecOf(x):x.pec; if(pec==null) continue;
+      if(pec!==curPec){ if(last&&curPec!=null){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),CC]); lastKind=null; } blocks.push({pec}); curPec=pec; sewn=[]; }
+      const A=r.pts[0], B=r.pts[r.pts.length-1], canRev=x.kind!=='fill'&&x.dir!=='fwd';
+      let rv=x.dir==='rev'||(canRev&&!!last&&Math.hypot(B[0]-last[0],B[1]-last[1])<Math.hypot(A[0]-last[0],A[1]-last[1]));
+      let tr=null, dmin=last?Math.hypot((rv?B:A)[0]-last[0],(rv?B:A)[1]-last[1]):0;
+      // trajet caché : plutôt que sauter et couper, on repasse sur des points droits déjà cousus
+      if(last&&dmin>trimMin&&sewn.length){ tr=travelPath(last,[{start:A,end:B,kind:canRev?'satin':'fill'}],sewn); if(tr) rv=tr.rev; }
+      let pts=rv?[...r.pts].reverse():r.pts;
+      if(r.kind==='satin'||r.kind==='fill') pts=removeOverlap(pts);
+      const i0=cmds.length;
+      if(tr) for(const q of tr.path) if(Math.hypot(q[0]-last[0],q[1]-last[1])>=P.minStitch) put(q,STITCH);
+      const d=last?Math.hypot(pts[0][0]-last[0],pts[0][1]-last[1]):0;
+      // liaison courte : un point droit (moins de 2 mm), pas de saut ni de coupe
+      if(last&&d>0.3&&d<=trimMin){ const n=Math.ceil(d/2.5), a0=last; for(let k=1;k<n;k++) put([a0[0]+(pts[0][0]-a0[0])*k/n,a0[1]+(pts[0][1]-a0[1])*k/n],STITCH); }
+      else jumpTo(pts[0],d>trimMin);
+      const jumped=!last||d>trimMin;
+      let seq2=pts;
+      if(jumped&&(r.kind==='run'||r.kind==='triple')&&pts.length>1){ // arrêt d'entrée sans repiquer le même trou
+        const P0=pts[0],P1=pts[1],L1=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]); if(L1>1.2){ const u=unit(P1[0]-P0[0],P1[1]-P0[1]); seq2=[P0,[P0[0]+u[0]*1.0,P0[1]+u[1]*1.0],[P0[0]+u[0]*0.4,P0[1]+u[1]*0.4],...pts.slice(1)]; } }
+      const tied=seq2!==pts; let prev=null; const emitted=[];
+      for(let i=0;i<seq2.length;i++){ const p=seq2[i]; if(prev&&i<seq2.length-1&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<P.minStitch&&!(tied&&i<=2))continue;
+        if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])<0.05)continue; prevSt=prev; put(p,STITCH); prev=p; emitted.push(p); }
+      if(r.kind==='satin'||r.kind==='fill'){ for(const p of emitted){ const key=kc(p[0],p[1]); if((cnt.get(key)||0)>=2&&seen.get(key)!==oi) pen3.set(key,p); } for(const g of r.cov) addSegs([[g[0],g[1]],[g[2],g[3]]],oi); } // surface vraiment couverte (barreaux, rangées), pas les trajets
+      ranges[oi]=[i0,cmds.length]; used.push(oi);
+      if(r.line) sewn.push({line:r.line}); lastKind=r.kind; }
     if(last){ tieOff(); cmds.push([Math.round(last[0]*10),Math.round(last[1]*10),END]); }
-    // centrage
-    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const c of cmds){ if(c[0]<x0)x0=c[0]; if(c[0]>x1)x1=c[0]; if(c[1]<y0)y0=c[1]; if(c[1]>y1)y1=c[1]; }
-    const cx=Math.round((x0+x1)/2), cy=Math.round((y0+y1)/2); for(const c of cmds){c[0]-=cx;c[1]-=cy;}
-    // couches superposées (objets différents sur une même case de 0,25 mm) et piqûres groupées (case de 0,2 mm)
-    const g=0.25, cnt=new Map(), seen=new Map(); let oid=0;
-    for(const b of blocks) for(const x of b.objs){ oid++; if(x.kind!=='satin'&&x.kind!=='fill')continue; for(const s of x.cov){ const L=Math.hypot(s[2]-s[0],s[3]-s[1]), n=Math.max(1,Math.ceil(L/0.1));
-        for(let t=0;t<=n;t++){ const X=Math.floor((s[0]+(s[2]-s[0])*t/n)/g), Y=Math.floor((s[1]+(s[3]-s[1])*t/n)/g), key=X*100000+Y; if(seen.get(key)===oid)continue; seen.set(key,oid); cnt.set(key,(cnt.get(key)||0)+1); } } }
-    let ml=0, l3=0; const hot=[]; for(const [key,v] of cnt){ if(v>ml)ml=v; if(v>=3){l3++; if(hot.length<400) hot.push([Math.floor(key/100000)*g*10-cx,(key%100000)*g*10-cy,v]);} }
-    report.maxLayers=ml; report.layer3=l3; report.layer3mm2=+(l3*g*g).toFixed(1); report.hot=hot;
-    const holes=new Map(); for(const c of cmds) if(c[2]===STITCH){ const key=Math.floor(c[0]/2)*100000+Math.floor(c[1]/2); holes.set(key,(holes.get(key)||0)+1); }
-    for(const v of holes.values()) if(v>=8) report.clusters++;
-    return {cmds,blocks:blocks.map(b=>({pec:b.pec})),report};
+    // nettoyage : points de moins de 0,3 mm et miettes entre deux coupes (moins de 4 points ou 2 mm de fil)
+    const keep=new Uint8Array(cmds.length).fill(1);
+    { let pv=null; for(let i=0;i<cmds.length;i++){ const c=cmds[i]; if(c[2]!==STITCH){ pv=(c[2]===JUMP)?c:null; continue; }
+        if(pv&&pv[2]===STITCH){ const d=Math.hypot(c[0]-pv[0],c[1]-pv[1]); if(d<3){ keep[i]=0; continue; } }
+        pv=c; } }
+    { let s0=-1, n=0, L=0, pv=null;
+      for(let i=0;i<=cmds.length;i++){ const c=cmds[i], f=c?c[2]:END;
+        if(f===STITCH){ if(!keep[i])continue; if(s0<0)s0=i; if(pv)L+=Math.hypot(c[0]-pv[0],c[1]-pv[1])/10; n++; pv=c; continue; }
+        if(f===TRIM||f===CC||f===END){ if(s0>=0&&(n<4||L<2)&&f===TRIM){ for(let k=s0;k<i;k++) if(cmds[k][2]===STITCH) keep[k]=0; keep[i]=0; } s0=-1; n=0; L=0; pv=null; }
+        else if(f===JUMP){ pv=c; } } }
+    const map=new Int32Array(cmds.length+1); { let j=0; for(let i=0;i<cmds.length;i++){ map[i]=j; if(keep[i]) j++; } map[cmds.length]=j; }
+    cmds=cmds.filter((c,i)=>keep[i]); for(const oi of used){ const r=ranges[oi]; ranges[oi]=[map[r[0]],map[r[1]]]; }
+    let cx,cy; if(opt.center){ cx=Math.round(opt.center[0]*10); cy=Math.round(opt.center[1]*10); }
+    else { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const c of cmds){ if(c[0]<x0)x0=c[0]; if(c[0]>x1)x1=c[0]; if(c[1]<y0)y0=c[1]; if(c[1]>y1)y1=c[1]; } cx=Math.round((x0+x1)/2); cy=Math.round((y0+y1)/2); }
+    for(const c of cmds){c[0]-=cx;c[1]-=cy;}
+    const report={maxLayers:0,layer3:0,layer3mm2:0,hot:[],clusters:0,clusterPts:[]};
+    // risque réel : une piqûre (l'aiguille) qui traverse déjà 2 couches d'autres objets
+    let ml=0; for(const v of cnt.values()) if(v>ml)ml=v;
+    for(const p of pen3.values()) if(report.hot.length<800) report.hot.push([Math.round(p[0]*10)-cx,Math.round(p[1]*10)-cy,3]);
+    report.maxLayers=ml; report.layer3=pen3.size; report.layer3mm2=+(pen3.size*G*G).toFixed(1);
+    const holes=new Map(); for(const c of cmds) if(c[2]===STITCH){ const key=(Math.floor(c[0]/2)+OFF)*65536+(Math.floor(c[1]/2)+OFF); holes.set(key,(holes.get(key)||0)+1); }
+    for(const [key,v] of holes) if(v>=8){ report.clusters++; if(report.clusterPts.length<200) report.clusterPts.push([(Math.floor(key/65536)-OFF)*2+1,(key%65536-OFF)*2+1]); }
+    return {cmds,blocks,report,ranges};
   }
-  return {digitize,edt,thin,graph,P};
+  // compatibilité : image -> commandes en une fois
+  function digitize(a){ const r=analyse(a); const rends=r.objects.map(render); const s=assemble(r.objects,rends,{trimMin:a.trimMin}); s.objects=r.objects; s.center=r.center; return s; }
+
+  // ---------- édition ----------
+  const mapG=(o,f)=>{ const g=o.g; if(o.kind==='satin') return {C:g.C.map(f),hl:g.hl.slice(),hr:g.hr.slice()}; if(o.kind==='run') return {line:g.line.map(f)}; return {rings:g.rings.map(R=>R.map(f))}; };
+  function translate(o,dx,dy){ return mapG(o,p=>[r2(p[0]+dx),r2(p[1]+dy)]); }
+  function convert(o,kind,def){
+    const base=x=>({id:nid(),ci:o.ci,pec:o.pec,on:o.on,dir:'auto',grp:o.grp,...x});
+    if(kind===o.kind) return [o];
+    if(o.kind==='satin'){ const {C,hl,hr}=o.g, T=tangents(C), ws=o.p.wScale||1;
+      if(kind==='run') return [base({kind,p:def('run'),g:{line:rdp(C,0.05)}})];
+      if(kind==='fill'){ const Lr=C.map((q,i)=>[r2(q[0]-T[i][1]*hl[i]*ws),r2(q[1]+T[i][0]*hl[i]*ws)]), Rr=C.map((q,i)=>[r2(q[0]+T[i][1]*hr[i]*ws),r2(q[1]-T[i][0]*hr[i]*ws)]).reverse();
+        const ring=rdp([...Lr,...Rr,Lr[0]],0.05); ring.pop(); return ring.length>=3?[base({kind,p:def('fill'),g:{rings:[ring]}})]:null; } }
+    if(o.kind==='run'){ const line=o.g.line;
+      if(kind==='satin'){ const C=resample(line,line.map(()=>0),0.1).p.map(q=>[r2(q[0]),r2(q[1])]); return C.length>=2?[base({kind,p:def('satin'),g:{C,hl:C.map(()=>1),hr:C.map(()=>1)}})]:null; }
+      if(kind==='fill'){ const a=line[0], b=line[line.length-1]; if(line.length<4||Math.hypot(a[0]-b[0],a[1]-b[1])>1) return null; return [base({kind,p:def('fill'),g:{rings:[line.slice(0,-1)]}})]; } }
+    if(o.kind==='fill'){
+      if(kind==='run') return o.g.rings.map(R=>base({kind,p:def('run'),g:{line:[...R,R[0]]}}));
+      if(kind==='satin'){ const R=rasterRings(o.g.rings,P.fres); if(!R) return null;
+        const out=new Uint8Array(R.W*R.H); for(let i=0;i<out.length;i++) out[i]=R.mask[i]?0:1; const dist=edt(out,R.W,R.H);
+        const inMask=(x,y)=>{ const X=Math.floor((x-R.ox)*P.fres), Y=Math.floor((y-R.oy)*P.fres); return X>=0&&Y>=0&&X<R.W&&Y<R.H&&R.mask[Y*R.W+X]===1; };
+        const so=strokeObjs(R.mask,dist,null,R.W,R.H,P.fres,R.ox,R.oy,{overlap:P.overlap,push:P.push,inMask,keepStubs:true});
+        const res=so.map(d=>{ const p=def(d.kind); if(d.kind==='run') p.triple=!!d.triple; return base({kind:d.kind,p,g:d.g}); }); return res.length?res:null; } }
+    return null;
+  }
+  // dessin à la main : points en mm
+  function fromDraw(kind,pts,w,def){
+    if(kind==='run'&&pts.length>=2) return {id:nid(),kind,on:true,dir:'auto',grp:null,p:def('run'),g:{line:pts.map(q=>[r2(q[0]),r2(q[1])])}};
+    if(kind==='satin'&&pts.length>=2){ const C=resample(smoothPts(resample(pts,pts.map(()=>0),0.1).p,4),pts.map(()=>0).concat([0]),0.1).p.map(q=>[r2(q[0]),r2(q[1])]); const h=r2(Math.max(0.4,Math.min(4,w/2)));
+      return {id:nid(),kind,on:true,dir:'auto',grp:null,p:def('satin'),g:{C,hl:C.map(()=>h),hr:C.map(()=>h)}}; }
+    if(kind==='fill'&&pts.length>=3) return {id:nid(),kind,on:true,dir:'auto',grp:null,p:def('fill'),g:{rings:[pts.map(q=>[r2(q[0]),r2(q[1])])]}};
+    return null;
+  }
+  // couper un satin ou un point droit au point le plus proche de q
+  function split(o,q){
+    const arr=o.kind==='satin'?o.g.C:o.kind==='run'?o.g.line:null; if(!arr||arr.length<4) return null;
+    let bi=-1,bd=Infinity; for(let i=1;i<arr.length-1;i++){ const d=Math.hypot(arr[i][0]-q[0],arr[i][1]-q[1]); if(d<bd){bd=d;bi=i;} }
+    if(bi<1) return null;
+    const mk=(g)=>({...o,id:nid(),g});
+    if(o.kind==='satin'){ const {C,hl,hr}=o.g; if(bi<3||bi>C.length-4) return null; return [mk({C:C.slice(0,bi+1),hl:hl.slice(0,bi+1),hr:hr.slice(0,bi+1)}),mk({C:C.slice(bi),hl:hl.slice(bi),hr:hr.slice(bi)})]; }
+    return [mk({line:arr.slice(0,bi+1)}),mk({line:arr.slice(bi)})];
+  }
+  // objets les plus proches d'un point (pour la sélection au doigt)
+  function nearest(objs,q,maxD){ let best=-1,bs=maxD;
+    objs.forEach((o,i)=>{ let sc=Infinity;
+      if(o.kind==='fill'){ const R=o.g.rings; let inside=false, d=Infinity; for(const ring of R) for(let a=0,b=ring.length-1;a<ring.length;b=a++){ const A=ring[a],B=ring[b]; if((A[1]>q[1])!==(B[1]>q[1])&&q[0]<(B[0]-A[0])*(q[1]-A[1])/(B[1]-A[1])+A[0]) inside=!inside; d=Math.min(d,distSeg(q,A,B)); }
+        sc=inside?-0.2:d; }
+      else { const L=o.kind==='satin'?o.g.C:o.g.line; let d=Infinity, k=0; for(let a=1;a<L.length;a++){ const e=distSeg(q,L[a-1],L[a]); if(e<d){d=e;k=a;} }
+        const w=o.kind==='satin'?(o.g.hl[k]+o.g.hr[k])/2*(o.p.wScale||1):0.3; sc=d-w; }
+      if(sc<=bs){ bs=sc; best=i; } });   // à égalité, l'objet cousu le plus tard (au-dessus) gagne
+    return best; }
+  return {analyse,render,assemble,digitize,defaults,autoOrder,bboxCenter,convert,fromDraw,translate,split,nearest,ends,rasterRings,traceRings,edt,thin,graph,P};
 })();
 
 </script>
@@ -2609,14 +2838,14 @@ const stabHint=()=>{const f=FAB[$('fabric').value]; $('stab').textContent=f?'Sta
 let worker=null, pend=new Map(), seq=0;
 try{
   const code=$('engine').textContent+`
-self.onmessage=e=>{const m=e.data;try{const r=m.op==='analyse'?ENGINE.analyse(m.a):m.op==='vector'?VECTOR.vectorize(m.a):m.op==='aldn'?ALDN.digitize(m.a):ENGINE.build(m.a);self.postMessage({id:m.id,ok:true,r});}catch(err){self.postMessage({id:m.id,ok:false,err:String(err&&err.message||err)});}};`;
+self.onmessage=e=>{const m=e.data;try{const r=m.op==='analyse'?ENGINE.analyse(m.a):m.op==='vector'?VECTOR.vectorize(m.a):m.op==='aldn'?ALDN.analyse(m.a):ENGINE.build(m.a);self.postMessage({id:m.id,ok:true,r});}catch(err){self.postMessage({id:m.id,ok:false,err:String(err&&err.message||err)});}};`;
   worker=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
   worker.onmessage=e=>{const p=pend.get(e.data.id); if(!p)return; pend.delete(e.data.id); e.data.ok?p.res(e.data.r):p.rej(new Error(e.data.err));};
   worker.onerror=()=>{worker=null; for(const p of pend.values())p.rej(new Error('worker')); pend.clear();};
 }catch{ worker=null; }
 async function run(op,a){
   if(worker){ try{ return await new Promise((res,rej)=>{const id=++seq;pend.set(id,{res,rej});worker.postMessage({op,a,id});}); }catch(e){ if(worker)throw e; } }
-  await tick(); return op==='analyse'?E.analyse(a):op==='vector'?VECTOR.vectorize(a):op==='aldn'?ALDN.digitize(a):E.build(a);
+  await tick(); return op==='analyse'?E.analyse(a):op==='vector'?VECTOR.vectorize(a):op==='aldn'?ALDN.analyse(a):E.build(a);
 }
 
 // ---- moteur de points ZigZag (WebAssembly dans un worker ; Apache-2.0, github.com/simpsoka/zigzag) ----
@@ -2733,20 +2962,26 @@ async function analyse(){
   }catch(e){ if(job===S.jobA){S.analysing=false;fail(e);} }
 }
 async function stitch(force){
+  $('edCard').hidden=$('moteur').value!=='aldn';
+  if($('moteur').value==='aldn'&&S.blank){ edApplyFabric(); edRefresh(); return; }
   if(!S.labels||(S.analysing&&!force))return; const job=++S.jobS; saveSettings(); busy(true,'Mise en forme des aplats…');
   try{
     const vec=await run('vector',{labels:S.labels,W:S.W,H:S.H,res:S.res,colors:S.colors,strokes:S.strokes,sigmaMm:+$('sm').value,minArea:+$('minA').value,joinMm:+$('jn').value});
     if(job!==S.jobS||S.analysing)return; S.vec=vec; buildVecCache(); draw();
     let r=null; S.engine='';
     if($('moteur').value==='aldn'){
-      busy(true,'Calcul des points (moteur ALDN)…'); const fk=FAB[$('fabric').value][1];
-      const F=Object.assign({},E.FABRICS[fk],{ul:true,ulSat:fk==='maille'?1.0:2.0});
-      const a=await run('aldn',{labels:S.labels,W:S.W,H:S.H,res:S.res,colors:S.colors,strokes:S.strokes,F,dens:+$('dens').value,angle:+$('ang').value,triple:$('triple').checked,minArea:+$('minA').value});
-      if(job!==S.jobS||S.analysing)return;
-      const warnings=[]; if(a.report.layer3mm2>=1) warnings.push('ALDN : environ '+String(a.report.layer3mm2).replace('.',',')+' mm² où 3 couches se superposent. Regarde l’aperçu avant de broder.');
-      r={blocks:a.blocks,cmds:a.cmds,chk:E.check(a.cmds,a.blocks,$('hoop').value),warnings}; S.engine='aldn'; S.engineNote='Moteur ALDN (expérimental) : fais un essai sur une chute avant la pièce finale.';
+      busy(true,'Calcul des objets (moteur ALDN)…');
+      if(!Array.isArray(S.objs)||S.objLabels!==S.labels){
+        const a=await run('aldn',{labels:S.labels,W:S.W,H:S.H,res:S.res,colors:S.colors,strokes:S.strokes,F:edFab(),dens:+$('dens').value,triple:$('triple').checked,minArea:+$('minA').value});
+        if(job!==S.jobS||S.analysing)return;
+        edPush(); S.objs=a.objects; S.center=a.center; S.objLabels=S.labels; S.blank=false; S.sel=-1; S.objFab=$('fabric').value+'|'+$('dens').value; S.objCol=S.colors.map(c=>c.i).join();
+      } else { edApplyFabric(); const key=S.colors.map(c=>c.i).join();
+        if(S.objCol!==key){ S.objCol=key; const rank=o=>{ const k=S.colors.findIndex(c=>c.i===o.ci); return k<0?1e6:k; }; S.objs=S.objs.map((o,i)=>[o,i]).sort((x,y)=>rank(x[0])-rank(y[0])||x[1]-y[1]).map(x=>x[0]); } }
+      edRefresh(); status(''); S.engineNote='';
+      if(S.fitRetry){ S.fitRetry=false; if(S.chk&&!S.chk.fit) fitToHoop(true); }
+      return;
     }
-    if(!r&&!ZZ.dead){
+    if(!ZZ.dead){
       busy(true,'Calcul des points (moteur ZigZag)…'); const tm=setTimeout(()=>{ if(job===S.jobS)busy(true,'Calcul des points… les motifs détaillés peuvent prendre une minute.'); },8000);
       try{ r=await stitchZZ(vec); S.engine='zz'; }
       catch(e){ if(job!==S.jobS||/annulé/.test(e.message)){ clearTimeout(tm); return; } if(e.boot){ ZZ.dead=true; S.engineNote='Le moteur ZigZag ne démarre pas sur cet appareil ('+e.message+'). Moteur de secours utilisé : résultat moins précis.'; } else { clearTimeout(tm); throw e; } }
@@ -2795,7 +3030,7 @@ $('threads').addEventListener('change',e=>{
   const j=+e.target.dataset.j, c=S.colors[j]; if(!c||S.analysing){threads();return;}
   if(e.target.type==='checkbox'){c.on=e.target.checked;}
   else{const p=+e.target.value, other=S.colors.find(o=>o!==c&&o.pec===p);
-    if(other){for(let i=0;i<S.labels.length;i++) if(S.labels[i]===c.i) S.labels[i]=other.i; other.area+=c.area; S.colors.splice(j,1);} else c.pec=p;}
+    if(other){for(let i=0;i<S.labels.length;i++) if(S.labels[i]===c.i) S.labels[i]=other.i; other.area+=c.area; S.colors.splice(j,1); if(Array.isArray(S.objs)) S.objs=S.objs.map(o=>o.ci===c.i?{...o,ci:other.i}:o);} else c.pec=p;}
   stitch();
 });
 
@@ -2860,7 +3095,7 @@ function paint(){
     for(const [w,color,off] of passes){ ctx.setTransform(k,0,0,k,cx+off*k,cy+off*k); ctx.lineWidth=Math.max(0.7*px,w); ctx.strokeStyle=color; ctx.stroke(path); }
     if(S.view==='points'&&path===b.p){ ctx.setTransform(k,0,0,k,cx,cy); ctx.setLineDash([5*px,4*px]); ctx.lineWidth=1.2*px; ctx.strokeStyle='#d33'; ctx.stroke(b.j); ctx.setLineDash([]); }
   }
-  ctx.setTransform(1,0,0,1,0,0);
+  ctx.setTransform(1,0,0,1,0,0); edPaint(k,cx,cy,px);
   if(needle&&S.shown<S.nStitch){ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx+needle[0]*k,cy+needle[1]*k,Math.max(5,sc*0.8),0,7);ctx.fill();ctx.stroke();}
 }
 
@@ -2921,6 +3156,7 @@ async function load(file){
   const md=guess(S.img); setMode(md); $('modeHint').textContent=md==='line'?'Détecté : dessin en noir et blanc.':'Détecté : image en couleur.';
   $('wmm').value=80; $('hoop').value='150x150'; $('sm').value=0.15; $('minA').value=1.5; $('jn').value=3; $('dens').value=0.4; $('tk').value=1.6; for(const i of ['sm','minA','jn','tk'])$(i).dispatchEvent(new Event('input')); S.autoSize=true; S.autoTk=true; S.autoK=md!=='line'; S.tries=0; S.sizeNote=''; S.lines=null; S.zoom=1;S.panX=0;S.panY=0; $('sampleNote').textContent='Image : '+file.name.slice(0,60)+'. Pince ou glisse sur l’aperçu pour zoomer.';
   S.view='fil'; document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view==='fil'));
+  S.blank=false; S.objs=null; S.objLabels=null; ED.undo.length=0; ED.redo.length=0; edTool(null);
   msg('Toujours un essai sur une chute du même tissu, avec le même stabilisateur.'); analyse();
 }
 $('file').addEventListener('change',e=>{load(e.target.files[0]); e.target.value='';});
@@ -2936,7 +3172,7 @@ async function save(name,blob,btn){
     if(dl){ try{ await dl.save({filename:name,data:blob}); msg(name+' enregistré. Copie-le à la racine d’une clé USB pour la 880E.'); }catch{ msg('Enregistrement annulé.'); } return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
     msg(name+' : regarde dans tes Téléchargements (sur iPad : app Fichiers).');
-  } finally { saving=false; setTimeout(()=>{exportState(); if(btn&&btn.id==='dlPng')btn.disabled=false;},800); }
+  } finally { saving=false; setTimeout(()=>{exportState(); if(btn&&btn.id!=='dlPes')btn.disabled=false;},800); }
 }
 // bouton d'export : bloqué si le motif ne tient pas, confirmation si alerte machine
 function exportState(){
@@ -2955,6 +3191,241 @@ $('dlPes').addEventListener('click',async()=>{
 });
 $('dlSvg').addEventListener('click',()=>{ if(!S.vec){msg('Rien à enregistrer : aucune forme calculée.');return;} save(safe()+'.svg',new Blob([S.vec.svg],{type:'image/svg+xml'}),$('dlSvg')); });
 $('dlPng').addEventListener('click',()=>{ cv.toBlob(b=>b&&save(safe()+'.png',b,$('dlPng')),'image/png'); });
+
+// ---- éditeur d'objets (moteur ALDN) : liste, propriétés, retouches, dessin, texte, projet ----
+const ED={undo:[],redo:[],rc:new Map(),tool:null,draft:[],risk:false,gid:0};
+const KIND={satin:'Satin',fill:'Remplissage',run:'Point droit'};
+const clampN=(v,lo,hi,d)=>{ v=+v; return isFinite(v)?Math.max(lo,Math.min(hi,v)):d; };
+const edOn=()=>$('moteur').value==='aldn'&&Array.isArray(S.objs);
+function edFab(){ const fk=FAB[$('fabric').value][1]; return Object.assign({},E.FABRICS[fk],{ul:true,ulSat:fk==='maille'?1.0:2.0}); }
+const edDef=k=>ALDN.defaults(k,edFab(),+$('dens').value,$('triple').checked);
+function edPecOf(o){ if(o.on===false) return null; if(o.ci!=null){ const c=S.colors.find(c=>c.i===o.ci); if(c) return c.on===false?null:c.pec; } return o.pec!=null?o.pec:20; }
+const pecOpts=()=>E.PEC.map((p,i)=>p?`<option value="${i}">${i} · ${esc(p[3])}</option>`:'').join('');
+function edPush(){ if(!Array.isArray(S.objs))return; ED.undo.push({objs:S.objs.slice(),center:S.center,sel:S.sel}); if(ED.undo.length>40)ED.undo.shift(); ED.redo.length=0; }
+function edSet(objs,keepSel){ S.objs=objs; if(!Number.isInteger(S.sel))S.sel=-1; if(!keepSel||S.sel>=objs.length) S.sel=Math.min(S.sel,objs.length-1); edRefresh(); }
+// remplace l'objet i par une version modifiée (les objets ne sont jamais modifiés en place : l'annulation garde les anciens)
+function edReplace(i,o,push=true){ if(push)edPush(); const a=S.objs.slice(); a[i]={...o,v:(o.v||0)+1}; edSet(a,true); }
+
+function edRefresh(){
+  if(!edOn()){ $('edCard').hidden=true; return; }
+  $('edCard').hidden=false;
+  const rends=S.objs.map(o=>{ const key=o.id+':'+(o.v||0); let c=ED.rc.get(o.id); if(!c||c.key!==key){ c={key,r:ALDN.render(o)}; ED.rc.set(o.id,c); } return c.r; });
+  if(ED.rc.size>S.objs.length*2+50){ const ids=new Set(S.objs.map(o=>o.id)); for(const k of ED.rc.keys()) if(!ids.has(k)) ED.rc.delete(k); }
+  const a=ALDN.assemble(S.objs,rends,{center:S.center||[0,0],pecOf:edPecOf});
+  S.ranges=a.ranges; S.report=a.report; S.engine='aldn';
+  const warnings=[]; if(a.report.layer3>=6) warnings.push(a.report.layer3+' piqûres traversent déjà 2 couches : active « Zones à risque » et retouche ces objets (risque de casser l’aiguille).');
+  const hasSt=a.cmds.some(c=>c[2]===0);
+  Object.assign(S,{blocks:a.blocks,cmds:hasSt?a.cmds:[],chk:hasSt?E.check(a.cmds,a.blocks,$('hoop').value):null,warn:warnings,confirm:false});
+  if(S.chk&&!S.blank) S.chk.tips=[...(S.thinWarn?[S.thinWarn]:[]),...(S.sizeNote?[S.sizeNote]:[])];
+  if(S.chk) S.chk.tips=[...(S.chk.tips||[]),'Moteur ALDN : fais un essai sur une chute avant la pièce finale.'];
+  buildCache(); S.shown=S.nStitch; $('scrub').max=S.nStitch; $('scrub').value=S.nStitch;
+  busy(false); threads(); if(S.chk) stats(); else { verdict(S.objs.length?'Aucun point à broder : tous les objets sont masqués.':'Motif vide : ajoute un texte ou dessine un objet.','warn'); $('stats').innerHTML=''; $('alerts').innerHTML=''; }
+  exportState(); draw(); edList(); edProps();
+  $('edUndo').disabled=!ED.undo.length; $('edRedo').disabled=!ED.redo.length;
+}
+// réglages globaux (tissu, densité) appliqués à tous les objets sans perdre les retouches
+function edApplyFabric(){
+  const key=$('fabric').value+'|'+$('dens').value; if(!S.objs||S.objFab===key){ S.objFab=key; return; }
+  S.objFab=key; S.objs=S.objs.map(o=>{ if(o.kind==='run') return o; const d=edDef(o.kind), p={...o.p};
+    for(const k of (o.kind==='satin'?['sp','pc','ulW']:['sp','len','pc','ulSp'])) p[k]=d[k];
+    if(o.small) p.sp=Math.max(p.sp,0.45);
+    return {...o,p,v:(o.v||0)+1}; });
+}
+
+// ---- liste des objets (ordre de couture) ----
+function edList(){
+  const L=$('edList'); if(!S.objs.length){ L.innerHTML='<li class="h">Aucun objet.</li>'; return; }
+  let prevPec=null;
+  L.innerHTML=S.objs.map((o,i)=>{ const pec=edPecOf(o)??(o.ci!=null?(S.colors.find(c=>c.i===o.ci)||{}).pec:o.pec)??20, r=S.ranges&&S.ranges[i], n=r?r[1]-r[0]:0;
+    const head=pec!==prevPec?`<li class="edc" aria-hidden="true">Fil ${pec} · ${esc(E.PEC[pec]?E.PEC[pec][3]:'')}</li>`:''; prevPec=pec;
+    const lab=o.kind==='run'&&o.p.triple?'Triple point':KIND[o.kind];
+    return head+`<li data-i="${i}" class="${i===S.sel?'sel':''}"><input type="checkbox" data-vis="${i}" ${o.on!==false?'checked':''} aria-label="Broder l’objet ${i+1}"><span class="sw" data-pec="${pec}"></span><button class="edn" data-pick="${i}">${i+1}. ${lab}${o.grp?' · texte':''}<span class="h"> ${n} pts</span></button><span class="mv"><button data-up="${i}" aria-label="Coudre plus tôt" ${i?'':'disabled'}>▲</button><button data-dn="${i}" aria-label="Coudre plus tard" ${i<S.objs.length-1?'':'disabled'}>▼</button></span></li>`; }).join('');
+  L.querySelectorAll('.sw').forEach(s=>{s.style.background=rgb(+s.dataset.pec);});
+  const sel=L.querySelector('li.sel'); if(sel&&sel.scrollIntoView&&ED.scroll){ ED.scroll=false; sel.scrollIntoView({block:'nearest'}); }
+}
+$('edList').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.pick!=null){ S.sel=+b.dataset.pick; edList(); edProps(); draw(); return; }
+  const j=+(b.dataset.up??b.dataset.dn), k=b.dataset.up!=null?j-1:j+1; if(k<0||k>=S.objs.length)return;
+  edPush(); const a=S.objs.slice(); [a[j],a[k]]=[a[k],a[j]]; if(S.sel===j)S.sel=k; else if(S.sel===k)S.sel=j; edSet(a,true);
+});
+$('edList').addEventListener('change',e=>{ const i=+e.target.dataset.vis; if(!(i>=0))return; const o=S.objs[i]; edReplace(i,{...o,on:e.target.checked}); });
+
+// ---- propriétés de l'objet sélectionné ----
+function num(id,label,v,lo,hi,st,unit,hint){ return `<label>${label}${unit?' ('+unit+')':''}<input type="number" data-k="${id}" value="${v}" min="${lo}" max="${hi}" step="${st}" inputmode="decimal">${hint?`<span class="h">${hint}</span>`:''}</label>`; }
+function edProps(){
+  const box=$('edProps'), o=S.objs[S.sel];
+  if(!o){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false; const p=o.p, pec=o.ci!=null?((S.colors.find(c=>c.i===o.ci)||{}).pec??o.pec):o.pec;
+  let f='';
+  if(o.kind==='satin') f=num('sp','Densité (crête à crête)',p.sp,0.25,0.8,0.02,'mm','0,40 normal ; plus grand = plus aéré')+num('pc','Compensation par côté',p.pc,0,0.8,0.05,'mm','plus sur maille')+num('wScale','Largeur',Math.round((p.wScale||1)*100),40,200,5,'%','')+
+    `<label>Sous-couche<select data-k="ul">${[['auto','Automatique'],['none','Aucune'],['centre','Point central'],['contour','Central + contour'],['zigzag','Zigzag']].map(([v,t])=>`<option value="${v}" ${p.ul===v?'selected':''}>${t}</option>`).join('')}</select></label>`+
+    `<label class="chk"><input type="checkbox" data-k="split" ${p.split!==false?'checked':''}>Couper les points de plus de 7 mm</label>`;
+  else if(o.kind==='fill') f=`<label class="chk"><input type="checkbox" data-k="angleAuto" ${p.angle==null?'checked':''}>Angle automatique (suit la forme)</label>`+num('angle','Angle des points',p.angle==null?45:p.angle,0,179,5,'°','')+num('sp','Espacement des rangées',p.sp,0.18,0.8,0.02,'mm','0,30 normal')+num('len','Longueur de point',p.len,1.5,7,0.5,'mm','')+num('pc','Compensation',p.pc,0,0.8,0.05,'mm','')+`<label class="chk"><input type="checkbox" data-k="ul" ${p.ul!==false?'checked':''}>Sous-couche</label>`;
+  else f=`<label class="chk"><input type="checkbox" data-k="triple" ${p.triple?'checked':''}>Triple point (plus visible)</label>`+num('len','Longueur de point',p.len||2,1,5,0.5,'mm','');
+  box.innerHTML=`<h3>Objet ${S.sel+1}</h3><div class="grid">
+    <label>Type<select data-k="kind">${['satin','fill','run'].map(k=>`<option value="${k}" ${o.kind===k?'selected':''}>${KIND[k]}</option>`).join('')}</select></label>
+    <label>Fil<select data-k="pec">${pecOpts()}</select></label>${f}</div>
+    <div class="edbar">${o.kind!=='fill'?'<button class="btn" data-act="rev">Inverser le sens</button>':''}${o.kind!=='fill'?'<button class="btn" data-act="split">Couper en deux</button>':''}<button class="btn" data-act="dup">Dupliquer</button><button class="btn" data-act="del">Supprimer</button><button class="btn" data-act="same">Appliquer à tous les objets « ${KIND[o.kind]} »</button></div>
+    <div class="edbar mv4"><span class="h">Déplacer de 1 mm${o.grp?' (tout le texte)':''}</span><button class="btn" data-mv="-1,0" aria-label="Vers la gauche">←</button><button class="btn" data-mv="0,-1" aria-label="Vers le haut">↑</button><button class="btn" data-mv="0,1" aria-label="Vers le bas">↓</button><button class="btn" data-mv="1,0" aria-label="Vers la droite">→</button></div>
+    <p class="note">${o.kind!=='fill'?'Losange vert : entrée. Croix rouge : sortie.':'Entrée et sortie choisies automatiquement.'}${o.dir&&o.dir!=='auto'?' Sens fixé à la main.':''}</p>`;
+  box.querySelector('[data-k=pec]').value=pec;
+  const ang=box.querySelector('[data-k=angle]'); if(ang) ang.disabled=p.angle==null;
+}
+$('edProps').addEventListener('change',e=>{
+  const t=e.target, k=t.dataset.k, i=S.sel, o=S.objs[i]; if(!k||!o)return;
+  if(k==='kind'){ const r=ALDN.convert(o,t.value,edDef); if(!r){ status('Conversion impossible pour cette forme (un point droit doit être fermé pour devenir un remplissage).'); edProps(); return; }
+    edPush(); const a=S.objs.slice(); a.splice(i,1,...r.map(x=>({...x,pec:x.pec??o.pec,ci:o.ci}))); edSet(a,true); return; }
+  if(k==='pec'){ const v=+t.value; if(!E.PEC[v])return; edReplace(i,{...o,pec:v,ci:null}); return; }
+  const p={...o.p};
+  if(k==='angleAuto') p.angle=t.checked?null:45;
+  else if(t.type==='checkbox') p[k]=t.checked;
+  else if(k==='ul') p.ul=t.value;
+  else if(k==='wScale') p.wScale=clampN(t.value,40,200,100)/100;
+  else { const lim={sp:o.kind==='satin'?[0.25,0.8]:[0.18,0.8],pc:[0,0.8],len:o.kind==='run'?[1,5]:[1.5,7],angle:[0,179]}[k]; if(!lim)return; p[k]=clampN(t.value,lim[0],lim[1],p[k]); }
+  edReplace(i,{...o,p});
+});
+$('edProps').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const i=S.sel, o=S.objs[i]; if(!o)return;
+  if(b.dataset.mv){ const [dx,dy]=b.dataset.mv.split(',').map(Number); edPush(); const a=S.objs.map(x=>(x===o||(o.grp&&x.grp===o.grp))?{...x,g:ALDN.translate(x,dx,dy),v:(x.v||0)+1}:x); edSet(a,true); return; }
+  const act=b.dataset.act;
+  if(act==='rev') edReplace(i,{...o,dir:o.dir==='rev'?'fwd':'rev'});
+  else if(act==='del'){ edPush(); const a=S.objs.slice(); a.splice(i,1); S.sel=-1; edSet(a); }
+  else if(act==='dup'){ edPush(); const a=S.objs.slice(); a.splice(i+1,0,{...o,id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:ALDN.translate(o,3,3),grp:null,v:0}); S.sel=i+1; edSet(a,true); }
+  else if(act==='split'){ edTool('split'); }
+  else if(act==='same'){ edPush(); const a=S.objs.map(x=>x.kind===o.kind&&x!==o?{...x,p:{...o.p},v:(x.v||0)+1}:x); edSet(a,true); status('Réglages copiés sur tous les objets « '+KIND[o.kind]+' ».'); }
+});
+$('edUndo').addEventListener('click',()=>{ const s=ED.undo.pop(); if(!s)return; ED.redo.push({objs:S.objs.slice(),center:S.center,sel:S.sel}); S.center=s.center; S.sel=s.sel; edSet(s.objs,true); });
+$('edRedo').addEventListener('click',()=>{ const s=ED.redo.pop(); if(!s)return; ED.undo.push({objs:S.objs.slice(),center:S.center,sel:S.sel}); S.center=s.center; S.sel=s.sel; edSet(s.objs,true); });
+$('edAuto').addEventListener('click',()=>{ if(!S.objs.length)return; edPush(); edSet(ALDN.autoOrder(S.objs,o=>o.ci!=null?'c'+o.ci:'p'+o.pec,S.colors.map(c=>'c'+c.i)),false); status('Ordre de couture recalculé : couleurs regroupées, aplats d’abord, traits enchaînés.'); });
+$('edRisk').addEventListener('click',()=>{ ED.risk=!ED.risk; $('edRisk').setAttribute('aria-pressed',ED.risk); draw(); });
+document.addEventListener('keydown',e=>{ if(!edOn()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ e.preventDefault(); $(e.shiftKey?'edRedo':'edUndo').click(); }
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){ e.preventDefault(); $('edRedo').click(); }
+  else if((e.key==='Delete'||e.key==='Backspace')&&S.objs[S.sel]){ e.preventDefault(); const b=$('edProps').querySelector('[data-act=del]'); if(b)b.click(); }
+  else if(e.key==='Escape'&&ED.tool) edTool(null); });
+
+// ---- aperçu : sélection au doigt, tracé, repères ----
+function view(){ const Wc=cv.width,Hc=cv.height,[hw,hh]=E.HOOPS[$('hoop').value], sc=Math.min(Wc/(hw+22),Hc/(hh+22))*S.zoom; return {k:sc/10,cx:Wc/2+S.panX,cy:Hc/2+S.panY,sc}; }
+const tap={x:0,y:0,id:null,moved:false,act:new Set()};
+cv.addEventListener('pointerdown',e=>{ tap.act.add(e.pointerId); if(tap.act.size===1){ tap.x=e.clientX; tap.y=e.clientY; tap.id=e.pointerId; tap.moved=false; } else tap.moved=true; });
+cv.addEventListener('pointermove',e=>{ if(e.pointerId===tap.id&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8) tap.moved=true; });
+const tapEnd=e=>{ tap.act.delete(e.pointerId); if(e.type!=='pointerup'||e.pointerId!==tap.id){ if(e.pointerId===tap.id)tap.id=null; return; } tap.id=null; if(tap.moved||!edOn()||(S.view!=='fil'&&S.view!=='points'))return;
+  const r=cv.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1), v=view(), c=S.center||[0,0];
+  const q=[((e.clientX-r.left)*d-v.cx)/v.k/10+c[0], ((e.clientY-r.top)*d-v.cy)/v.k/10+c[1]];
+  edTap(q,1/v.sc*12); };
+cv.addEventListener('pointerup',tapEnd); cv.addEventListener('pointercancel',tapEnd); cv.addEventListener('pointerleave',tapEnd);
+function edTap(q,tol){
+  if(ED.tool==='split'){ const o=S.objs[S.sel]; const r=o&&ALDN.split(o,q); if(!r){ status('Touche l’objet sélectionné plus loin de ses bouts pour le couper.'); return; }
+    edPush(); const a=S.objs.slice(); a.splice(S.sel,1,...r); edTool(null); edSet(a,true); status('Objet coupé en deux.'); return; }
+  if(ED.tool){ ED.draft.push([Math.round(q[0]*100)/100,Math.round(q[1]*100)/100]); edDrawMsg(); draw(); return; }
+  const i=ALDN.nearest(S.objs,q,Math.max(1.5,tol)); S.sel=i; ED.scroll=true; edList(); edProps(); draw();
+  if(i>=0) status('Objet '+(i+1)+' sélectionné : réglages dans « Retouches ».');
+}
+function edPaint(k,cx,cy,px){
+  if(!edOn())return; const c=S.center||[0,0];
+  ctx.setTransform(k,0,0,k,cx,cy); ctx.lineCap='round'; ctx.lineJoin='round';
+  const r=S.ranges&&S.ranges[S.sel];
+  if(r&&S.cmds.length){ const P=new Path2D(); let prev=null, first=null, lastP=null;
+    for(let i=r[0];i<r[1]&&i<S.cmds.length;i++){ const m=S.cmds[i]; if(m[2]===0){ if(prev){P.moveTo(prev[0],prev[1]);P.lineTo(m[0],m[1]);} if(!first)first=m; lastP=m; prev=m; } else if(m[2]===1) prev=m; else prev=null; }
+    ctx.lineWidth=Math.max(1.6*px,2.2); ctx.strokeStyle='rgba(255,140,0,0.95)'; ctx.stroke(P);
+    if(first&&S.objs[S.sel].kind!=='fill'){ const s=Math.max(5*px,6); ctx.fillStyle='#1a9e3a'; ctx.beginPath(); ctx.moveTo(first[0],first[1]-s); ctx.lineTo(first[0]+s,first[1]); ctx.lineTo(first[0],first[1]+s); ctx.lineTo(first[0]-s,first[1]); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#d0202a'; ctx.lineWidth=Math.max(2*px,2.5); ctx.beginPath(); ctx.moveTo(lastP[0]-s,lastP[1]-s); ctx.lineTo(lastP[0]+s,lastP[1]+s); ctx.moveTo(lastP[0]+s,lastP[1]-s); ctx.lineTo(lastP[0]-s,lastP[1]+s); ctx.stroke(); } }
+  if(ED.risk&&S.report){ ctx.fillStyle='rgba(220,0,0,0.55)'; for(const h of S.report.hot){ ctx.beginPath(); ctx.arc(h[0],h[1],Math.max(4*px,2.5),0,7); ctx.fill(); }
+    ctx.strokeStyle='rgba(255,120,0,0.95)'; ctx.lineWidth=2*px; for(const h of S.report.clusterPts){ ctx.beginPath(); ctx.arc(h[0],h[1],Math.max(8*px,4),0,7); ctx.stroke(); } }
+  if(ED.tool&&ED.draft.length){ const P=new Path2D(); ED.draft.forEach((q,i)=>{ const x=(q[0]-c[0])*10, y=(q[1]-c[1])*10; i?P.lineTo(x,y):P.moveTo(x,y); }); if(ED.tool==='fill'&&ED.draft.length>2)P.closePath();
+    ctx.setLineDash([6*px,4*px]); ctx.lineWidth=2*px; ctx.strokeStyle='#2255cc'; ctx.stroke(P); ctx.setLineDash([]); ctx.fillStyle='#2255cc';
+    for(const q of ED.draft){ ctx.beginPath(); ctx.arc((q[0]-c[0])*10,(q[1]-c[1])*10,4*px,0,7); ctx.fill(); } }
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+// ---- dessin à la main ----
+function edTool(t){ ED.tool=t; ED.draft=[]; document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
+  $('edDraw').hidden=!t||t==='split'; $('edSatW').parentElement.hidden=t!=='satin'; cv.style.touchAction=t?'none':(S.zoom>1?'none':'pan-y');
+  if(t==='split') status('Touche l’objet sélectionné à l’endroit où le couper.'); edDrawMsg(); draw(); }
+function edDrawMsg(){ if(!ED.tool||ED.tool==='split')return; const need={run:2,satin:2,fill:3}[ED.tool];
+  $('edDrawMsg').textContent=`Touche l’aperçu pour poser les points (${ED.draft.length} posé${ED.draft.length>1?'s':''}, ${need} minimum). Zoome pour plus de précision.`; $('edDrawOk').disabled=ED.draft.length<need; }
+// passe en moteur ALDN si besoin : l'image en cours devient des objets, sinon motif vide
+async function edEnsure(){ if(edOn())return; if(S.labels&&!S.blank){ $('moteur').value='aldn'; saveSettings(); await stitch(true); } if(!edOn()) edBlank(); }
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',async()=>{ await edEnsure(); edTool(ED.tool===b.dataset.tool?null:b.dataset.tool); }));
+$('edDrawUndo').addEventListener('click',()=>{ ED.draft.pop(); edDrawMsg(); draw(); });
+$('edDrawCancel').addEventListener('click',()=>edTool(null));
+$('edDrawOk').addEventListener('click',()=>{
+  const o=ALDN.fromDraw(ED.tool,ED.draft,clampN($('edSatW').value,0.8,8,2.5),edDef); if(!o)return;
+  const pec=+$('edDrawPec').value; o.pec=E.PEC[pec]?pec:20; o.ci=null;
+  edPush(); const a=S.objs.slice(); a.push(o); S.sel=a.length-1; ED.scroll=true; edTool(null); edSet(a,true); status(KIND[o.kind]+' ajouté à la fin de l’ordre de couture.');
+});
+
+// ---- texte ----
+const TFONTS={inter7:['Inter',700],inter5:['Inter',500],fraunces7:['Fraunces',700],sys:['sans-serif',700]};
+async function edAddText(){
+  const txt=$('edTxt').value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,40); if(!txt){ status('Écris un texte d’abord.'); return; }
+  await edEnsure();
+  const h=clampN($('edTxtH').value,3,120,10), [fam,wt]=TFONTS[$('edTxtF').value]||TFONTS.inter7, gap=+$('edTxtSp').value||0.06, pec=E.PEC[+$('edTxtPec').value]?+$('edTxtPec').value:20;
+  busy(true,'Création du texte…'); await tick();
+  try{ if(document.fonts&&document.fonts.load) await document.fonts.load(`${wt} 100px ${fam}`); }catch{}
+  const res=10, m=document.createElement('canvas').getContext('2d'); m.font=`${wt} 100px ${fam}`;
+  const cap=m.measureText('H').actualBoundingBoxAscent||72, size=100*h*res/cap; m.font=`${wt} ${size}px ${fam}`;
+  const chars=[...txt], adv=chars.map(ch=>m.measureText(ch).width), extra=gap*size;
+  const Wp=Math.ceil(adv.reduce((s,v)=>s+v,0)+extra*(chars.length-1)+size*0.6), Hp=Math.ceil(size*1.5);
+  if(Wp*Hp>4e7){ busy(false); status('Texte trop long pour cette hauteur : réduis la hauteur ou le nombre de lettres.'); return; }
+  const c=document.createElement('canvas'); c.width=Wp; c.height=Hp; const g=c.getContext('2d',{willReadFrequently:true}); g.font=m.font; g.fillStyle='#000'; g.textBaseline='alphabetic';
+  let x=size*0.3; const base=Math.round(size*1.1); chars.forEach((ch,i)=>{ g.fillText(ch,x,base); x+=adv[i]+extra; });
+  const d=g.getImageData(0,0,Wp,Hp).data, labels=new Int16Array(Wp*Hp); for(let i=0;i<Wp*Hp;i++) labels[i]=d[i*4+3]>=128?0:-1;
+  const r=ALDN.analyse({labels,W:Wp,H:Hp,res,colors:[{i:0,pec,on:true}],F:edFab(),dens:+$('dens').value,triple:false,minArea:0.2,tripleMax:0.7,runMax:0.4});
+  busy(false);
+  if(!r.objects.length){ status('Texte trop fin pour être brodé : augmente la hauteur ou prends une police plus grasse.'); return; }
+  const gid='t'+(++ED.gid)+Date.now().toString(36), small=h<7;
+  let objs=r.objects.map(o=>{ const p={...o.p}; if(o.kind==='satin'){ if(small){ p.sp=Math.max(p.sp,0.45); p.ul='centre'; } else if(h<10) p.ul='centre'; } return {...o,ci:null,pec,grp:gid,small,p}; });
+  // place le texte sous le motif existant, centré
+  const tc=ALDN.bboxCenter(objs); let tx=(S.center||[0,0])[0], ty=(S.center||[0,0])[1];
+  if(S.objs.length){ let y1=-1e9; for(const o of S.objs){ const pts=o.kind==='satin'?o.g.C:o.kind==='run'?o.g.line:o.g.rings.flat(); for(const q of pts) if(q[1]>y1)y1=q[1]; } ty=y1+h/2+4; }
+  objs=objs.map(o=>({...o,g:ALDN.translate(o,tx-tc[0],ty-tc[1])}));
+  edPush(); const a=[...S.objs,...objs]; S.sel=S.objs.length; ED.scroll=true; edSet(a,true);
+  status(h<5?'Attention : moins de 5 mm de haut, les lettres risquent d’être illisibles.':small?'Petites lettres : densité allégée et sous-couche centrale appliquées.':'Texte ajouté. Utilise les flèches de « Déplacer » pour le placer.');
+}
+$('edTxtAdd').addEventListener('click',()=>{ edAddText().catch(e=>{ busy(false); status('Texte impossible : '+e.message); }); });
+
+// ---- motif vide et projet .ALDN ----
+function edBlank(){ $('moteur').value='aldn'; saveSettings(); edPush(); S.blank=true; S.objs=[]; S.center=[0,0]; S.colors=[]; S.sel=-1; S.view='fil';
+  document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view==='fil')); $('sampleNote').textContent='Motif vide : ajoute un texte ou dessine un objet (étape « Retouches »).'; edRefresh(); }
+$('edBlank').addEventListener('click',()=>{ edBlank(); status('Motif vide prêt.'); });
+$('startBlank').addEventListener('click',()=>{ edBlank(); $('edCard').scrollIntoView({behavior:'smooth',block:'start'}); });
+$('edSave').addEventListener('click',()=>{
+  if(!edOn()||!S.objs.length){ msg('Rien à enregistrer.'); return; }
+  const d={format:'brodapix-aldn',version:1,hoop:$('hoop').value,fabric:$('fabric').value,center:S.center||[0,0],
+    objects:S.objs.map(o=>({kind:o.kind,pec:o.ci!=null?((S.colors.find(c=>c.i===o.ci)||{}).pec??o.pec):o.pec,on:o.on!==false,dir:o.dir||'auto',grp:o.grp||null,small:!!o.small,p:o.p,g:o.g}))};
+  save(safe()+'.aldn',new Blob([JSON.stringify(d)],{type:'application/json'}),$('edSave'));
+});
+// un projet peut venir d'ailleurs : tout est vérifié et borné, rien n'est exécuté
+function edClean(d){
+  if(!d||typeof d!=='object'||d.format!=='brodapix-aldn'||d.version!==1||!Array.isArray(d.objects)) throw new Error('ce n’est pas un projet Brodapix');
+  if(d.objects.length>5000) throw new Error('trop d’objets');
+  let total=0; const isN=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi, pt=q=>Array.isArray(q)&&q.length===2&&isN(q[0],-2000,2000)&&isN(q[1],-2000,2000);
+  const pts=(a,min)=>{ if(!Array.isArray(a)||a.length<min||a.length>200000) return null; total+=a.length; if(total>2e6) throw new Error('motif trop lourd'); return a.every(pt)?a.map(q=>[q[0],q[1]]):null; };
+  const out=[];
+  for(const o of d.objects){ if(!o||typeof o!=='object'||!KIND[o.kind]) continue;
+    const pec=Number.isInteger(o.pec)&&E.PEC[o.pec]?o.pec:20, def=edDef(o.kind), p={...def}, src=o.p&&typeof o.p==='object'?o.p:{};
+    const lim={sp:[0.15,0.8],pc:[0,0.8],len:[1,7],ulW:[0,5],ulSp:[0.5,5],wScale:[0.4,2],angle:[0,179]};
+    for(const k of Object.keys(def)){ if(lim[k]&&isN(src[k],lim[k][0],lim[k][1])) p[k]=src[k]; else if(typeof def[k]==='boolean'&&typeof src[k]==='boolean') p[k]=src[k]; }
+    if(o.kind==='fill') p.angle=isN(src.angle,0,179)?src.angle:null;
+    if(o.kind==='satin'&&['auto','none','centre','contour','zigzag'].includes(src.ul)) p.ul=src.ul;
+    let g=null, G=o.g||{};
+    if(o.kind==='satin'){ const C=pts(G.C,2); const ok=a=>Array.isArray(a)&&C&&a.length===C.length&&a.every(v=>isN(v,0,10)); if(C&&ok(G.hl)&&ok(G.hr)) g={C,hl:G.hl.slice(),hr:G.hr.slice()}; }
+    else if(o.kind==='run'){ const L=pts(G.line,2); if(L) g={line:L}; }
+    else if(Array.isArray(G.rings)&&G.rings.length&&G.rings.length<=500){ const R=G.rings.map(r=>pts(r,3)); if(R.every(Boolean)) g={rings:R}; }
+    if(!g) continue;
+    out.push({id:'o'+Date.now().toString(36)+out.length.toString(36),kind:o.kind,ci:null,pec,on:o.on!==false,dir:['auto','fwd','rev'].includes(o.dir)?o.dir:'auto',grp:typeof o.grp==='string'?o.grp.slice(0,40):null,small:o.small===true,p,g,v:0}); }
+  if(!out.length) throw new Error('aucun objet valide');
+  return {objs:out,center:pt(d.center)?[d.center[0],d.center[1]]:ALDN.bboxCenter(out),hoop:E.HOOPS[d.hoop]?d.hoop:null,fabric:FAB[d.fabric]?d.fabric:null};
+}
+$('edOpenF').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  if(f.size>20e6){ msg('Projet trop lourd (20 Mo max).'); return; }
+  try{ const r=edClean(JSON.parse(await f.text())); edBlank(); if(r.hoop)$('hoop').value=r.hoop; if(r.fabric){ $('fabric').value=r.fabric; stabHint(); } S.objFab=$('fabric').value+'|'+$('dens').value;
+    S.center=r.center; S.sel=-1; edSet(r.objs); msg('Projet ouvert : '+r.objs.length+' objets.'); }
+  catch(err){ msg('Projet illisible : '+(err&&err.message||'format inconnu')+'.'); }
+});
+for(const id of ['edDrawPec','edTxtPec']){ $(id).innerHTML=pecOpts(); $(id).value='20'; }
 
 const ro=new ResizeObserver(()=>{fit();draw();}); ro.observe(cv);
 setMode('flat'); S.img=sample(); analyse();
