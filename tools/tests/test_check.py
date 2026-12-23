@@ -26,6 +26,15 @@ class TestCheck(unittest.TestCase):
         if index.is_file():
             self.assertEqual(check.verifier(index.read_text(encoding="utf-8")), [])
 
+    def test_reseau_ia_seulement(self):
+        # connect-src : rien, ou l'adresse fixe de l'IA ; toute autre adresse est refusée
+        ia = page().replace("connect-src 'none'", "connect-src https://baidu-unlimited-svg.hf.space")
+        self.assertEqual(check.verifier(ia), [])
+        autre = page().replace("connect-src 'none'", "connect-src https://exemple.hf.space")
+        self.assertTrue(any("connect-src" in e for e in check.verifier(autre)))
+        deux = page().replace("connect-src 'none'", "connect-src https://baidu-unlimited-svg.hf.space https://exemple.com")
+        self.assertTrue(any("connect-src" in e for e in check.verifier(deux)))
+
     def test_csp_absente(self):
         self.assertIn("CSP absente", check.verifier("<html><body>x</body></html>"))
 
