@@ -14,6 +14,7 @@ LICENCES = ("LICENSE-ZigZag", "NOTICE-ZigZag", "THIRD-PARTY-NOTICES-ZigZag.md")
 SECRETS = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{32,}")
 SITE = "https://nafuu973.github.io/brodapix/"
 RELS_OK = ("icon", "apple-touch-icon", "manifest", "canonical")
+CONNECT_OK = ("'none'", "https://baidu-unlimited-svg.hf.space")
 LIENS_OK = re.compile(r"https://(www\.instagram\.com|wa\.me|api\.whatsapp\.com|pay\.lydia-app\.com)/")
 BALISES_INTERDITES = ("iframe", "object", "embed", "form", "base", "frame")
 
@@ -47,9 +48,13 @@ def verifier(html):
     for interdit in ("unsafe-inline", "'unsafe-eval'", "*", "data: http", "http:"):
         if interdit in csp.replace("wasm-unsafe-eval", ""):
             erreurs.append("CSP trop large : " + interdit)
-    for exigee in ("default-src 'none'", "connect-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"):
+    for exigee in ("default-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"):
         if csp and exigee not in csp:
             erreurs.append("CSP incomplète : " + exigee)
+    # réseau : rien, ou seulement l'IA de redessin (adresse fixe, validée par le propriétaire du dépôt)
+    m2 = re.search(r"connect-src ([^;]*)", csp)
+    if csp and (not m2 or m2.group(1).strip() not in CONNECT_OK):
+        erreurs.append("CSP : connect-src doit être 'none' ou " + CONNECT_OK[1])
     if csp:
         styles, scripts = blocs(html)
         for s in scripts:

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-85RE/pRdgjp1+cfr1anhO0/3z/i3lF73VQxjd0VuQ9c=' 'sha256-XLGJ3OqJGiXuOq/Gk1bD+9Bpke2g5xLOKp+7xiVxC6M=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-WNgxO4NZrs3NfW7EtYbWp02NJCcPyRTSDkOe9TYyuA0=' 'sha256-VmMvRyN8wOecECPu2et1rWEfAGZql26s1SfJ3i//xWU=' 'sha256-BnGrwVClKjM+zRq5dZkdI7Ndxoo1kvt4QYhnHo/Xb/8=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ssVGBWt+rVkDjg5saqCZMCtm3VswUu2TtdOL9Iz4m7Y=' 'sha256-85RE/pRdgjp1+cfr1anhO0/3z/i3lF73VQxjd0VuQ9c=' 'sha256-riRwAnUrTFnXaJDLEgoSkOEaobWOLkbltOUSPd+1PqM=' 'wasm-unsafe-eval'; worker-src blob:; style-src 'sha256-efjbWPWksBJImOO5tIma20YmEcJGG0/uVeLNLKD+inQ=' 'sha256-58MRvgEy0mmDISrO2YXr8rzLZN2bgRFT+uqrUwrcGKI=' 'sha256-3Lo6zXax90m+wPAzSXbQefw6rAE1GIrd9o2C1Rus/uY=' 'sha256-gC19stqOF0MN9V/a/gBo198oYYM/lUeROJ9nkji2F2E=' 'sha256-VmMvRyN8wOecECPu2et1rWEfAGZql26s1SfJ3i//xWU=' 'sha256-BnGrwVClKjM+zRq5dZkdI7Ndxoo1kvt4QYhnHo/Xb/8=' 'sha256-2kSPu8oitmL1T/Qprxh3tnAZq+o7n9IwtvwmPxQkA1Q='; img-src 'self' data: blob:; manifest-src 'self'; font-src data:; connect-src https://baidu-unlimited-svg.hf.space; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Jean-Gabriel Michelon">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Dépose un dessin : Brodapix le numérise en satin, tatami et point droit, te laisse retoucher chaque objet et crée le fichier .PES pour ta Brother. Gratuit, sans compte.">
@@ -159,7 +159,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     <h1>Ton dessin, <em>prêt à broder.</em></h1>
     <p class="lead">Dépose une image&nbsp;: Brodapix la découpe en objets de broderie, choisit le bon point pour chacun et te donne un fichier .PES prêt pour ta machine. Chaque objet se retouche avant le téléchargement.</p>
     <div class="acts"><a class="bt main" href="#atelier">Essayer avec mon image</a><a class="bt" href="#comment">Comment ça marche</a></div>
-    <ul class="pts"><li>Gratuit, sans compte</li><li>Ton image reste sur ton appareil</li><li>Retouches objet par objet</li><li>Aperçu fil et simulation</li></ul>
+    <ul class="pts"><li>Gratuit, sans compte</li><li>Image traitée sur ton appareil, IA en option</li><li>Retouches objet par objet</li><li>Aperçu fil et simulation</li></ul>
   </div>
   <svg class="hoop" viewBox="0 0 460 460" role="img" aria-label="Tambour de broderie avec une fleur en cours de couture">
     <defs>
@@ -298,6 +298,7 @@ input[type=number],input[type=text],select{min-height:44px;padding:0 10px;border
 input[type=range]{accent-color:var(--acc);height:44px;width:100%}
 .chk{flex-direction:row;align-items:center;gap:10px;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+  .ia{margin-top:12px}.ia [hidden]{display:none!important}.ia .h{display:block}.iatok{margin:4px 0 8px}.iatok summary{cursor:pointer;padding:12px 0;font-weight:600}
 h2{font-size:19px;margin-bottom:10px}
 .inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.inline input{width:96px;flex:none}.inline .btn{flex:1 1 auto}
 body.m-line .fl{display:none} body:not(.m-line) .ln{display:none}
@@ -307,7 +308,18 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
 
     <div class="card c-img">
     <h2><span class="n">1</span>Ton image</h2>
-    <label class="drop" id="drop" for="file"><strong>Choisir ou déposer une image</strong><span class="note">Photo, PNG, JPG, WebP · 25 Mo max</span></label>
+    <label class="drop" id="drop" for="file"><strong>Choisir ou déposer une image</strong><span class="note">Photo, PNG, JPG, WebP, SVG · 25 Mo max</span></label>
+    <div class="ia">
+      <label class="chk"><input type="checkbox" id="ia">Redessiner l’image avec l’IA avant la broderie</label>
+      <p class="h">Unlimited-SVG (Baidu) nettoie formes et couleurs. L’image est envoyée à Hugging Face pour ce calcul. Il faut un compte Hugging Face et son jeton&nbsp;: environ une image par jour en compte gratuit, plusieurs en compte PRO. Sans jeton, le quota anonyme suffit rarement.</p>
+      <details class="iatok"><summary>Jeton Hugging Face <span class="h" id="hfState">aucun</span></summary>
+        <label>Jeton (commence par hf_)<input type="password" id="hfTok" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="200"></label>
+        <div class="row"><button class="btn" id="hfSave" type="button">Garder sur cet appareil</button><button class="btn" id="hfDel" type="button">Oublier</button></div>
+        <p class="h">Crée un jeton de type « Read » dans ton compte Hugging Face (Settings, Access Tokens). Il reste sur cet appareil et part seulement vers l’IA.</p>
+      </details>
+      <p class="note" id="iaNote" hidden></p>
+      <div class="row" id="iaBar" hidden><button class="btn" id="iaStop" type="button">Arrêter l’IA</button><button class="btn" id="iaOrig" type="button">Reprendre sans l’IA</button></div>
+    </div>
     <input type="file" id="file" accept="image/*" class="sr">
     <p class="note mt8">Le reste est automatique : fond, couleurs, taille et cadre sont choisis pour toi.</p>
     <div class="row"><button class="btn" id="startBlank" type="button">Commencer sans image</button><label class="btn" for="edOpenF">Ouvrir un projet .ALDN</label></div>
@@ -460,7 +472,8 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
 <section id="faq"><div class="sec faq">
   <h2>Questions fréquentes</h2>
   <p class="sub">Les réponses courtes.</p>
-  <details><summary>Mon image est-elle envoyée quelque part&nbsp;?</summary><p>Non. Tout le calcul se fait dans ton navigateur. Aucune image, aucun fichier et aucune donnée ne quittent ton appareil, et il n’y a ni compte ni suivi.</p></details>
+  <details><summary>Mon image est-elle envoyée quelque part&nbsp;?</summary><p>Non, sauf si tu coches « Redessiner l’image avec l’IA ». Sans cette option, tout le calcul se fait dans ton navigateur&nbsp;: aucune image ni aucun fichier ne quitte ton appareil, et il n’y a ni compte ni suivi. Avec l’option, l’image part vers Hugging Face pour être redessinée, puis le reste se fait sur ton appareil. Évite-la pour une photo de personne ou un logo confidentiel.</p></details>
+  <details><summary>À quoi sert le redessin par l’IA&nbsp;?</summary><p>Unlimited-SVG, un modèle libre de Baidu, redessine l’image en formes vectorielles nettes avant la broderie. Il donne de bons aplats sur un logo, une illustration ou une photo. Il peut aussi déformer une forme ou mal recopier un texte&nbsp;: compare avec ton image, et utilise « Reprendre sans l’IA » si besoin. Le calcul tourne sur les cartes graphiques gratuites de Hugging Face, avec un quota par jour lié à ton compte.</p></details>
   <details><summary>Quelles machines sont compatibles&nbsp;?</summary><p>Brodapix produit des fichiers .PES, le format des machines Brother. Les réglages sont pensés pour la Innov-is 880E (cadres 100 × 100, 150 × 150 et 260 × 160 mm). Pour une autre machine Brother, choisis le cadre le plus proche et fais un essai.</p></details>
   <details><summary>Pourquoi mon dessin fin est-il mal brodé&nbsp;?</summary><p>Un fil de broderie fait environ 0,4 mm de large&nbsp;: un trait fin ne devient qu’un simple point droit, et les petites boucles se referment. Pour un dessin au trait, Brodapix règle la taille pour que le trait mesure environ 2,4 mm. Si ton cadre est trop petit, un message te le dit.</p></details>
   <details><summary>Quel tissu et quel stabilisateur choisir&nbsp;?</summary><p>Choisis le tissu dans le menu « Broderie »&nbsp;: Brodapix adapte les points (compensation de tirage, densité) et affiche le stabilisateur conseillé. Un tissu qui s’étire demande un stabilisateur découpable.</p></details>
@@ -470,7 +483,7 @@ details.card summary{cursor:pointer;font-family:Fraunces,Georgia,serif;font-size
 </div></section>
 
 <footer class="foot"><div class="foot-in">
-  <div><p class="nom"><strong>Brodapix</strong></p><p>Un outil créé par <strong>Jean-Gabriel Michelon</strong>, <a href="https://www.instagram.com/nafuu.raw/" target="_blank" rel="noopener noreferrer">@nafuu.raw</a>, pour l’atelier ALDN.</p><p>Aucune donnée collectée&nbsp;: ton image reste sur ton appareil.</p><p>© 2026 Jean-Gabriel Michelon</p></div>
+  <div><p class="nom"><strong>Brodapix</strong></p><p>Un outil créé par <strong>Jean-Gabriel Michelon</strong>, <a href="https://www.instagram.com/nafuu.raw/" target="_blank" rel="noopener noreferrer">@nafuu.raw</a>, pour l’atelier ALDN.</p><p>Aucune donnée collectée. Ton image reste sur ton appareil, sauf si tu choisis le redessin par l’IA.</p><p>© 2026 Jean-Gabriel Michelon</p></div>
   <div><p>Moteurs de points&nbsp;: ALDN, écrit pour Brodapix, et ZigZag (github.com/simpsoka/zigzag, Apache-2.0), embarqué en WebAssembly. Licences incluses dans le dépôt.</p><p>Polices&nbsp;: Fraunces et Inter (licence SIL OFL).</p></div>
 </div></footer>
 
@@ -2926,7 +2939,7 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let dl=null; try{ window.claude&&claude.use&&claude.use('downloads').then(d=>{dl=d}).catch(()=>{}); }catch{}
 
 // ---- réglages mémorisés (ce navigateur seulement) ----
-const KEEP=['hoop','fabric','k','minA','sm','jn','dens','ang','triple','moteur','ct','tk','bgmode','fabricColor'];
+const KEEP=['hoop','fabric','k','minA','sm','jn','dens','ang','triple','moteur','ct','tk','bgmode','fabricColor','ia'];
 function saveSettings(){ try{ const o={v:2}; for(const id of KEEP){const e=$(id);o[id]=e.type==='checkbox'?e.checked:e.value;} localStorage.setItem('aldn-broderie',JSON.stringify(o)); }catch{} }
 try{ const o=JSON.parse(localStorage.getItem('aldn-broderie')||'null'); if(o&&o.v!==2) delete o.moteur; if(o) for(const id of KEEP){ if(!(id in o))continue; const e=$(id); if(e.type==='checkbox')e.checked=!!o[id]; else if([...(e.options||[])].some(x=>x.value===o[id])||e.type==='range') e.value=o[id]; } }catch{}
 const outs={k:'kOut',minA:'minOut',ang:'angOut',ct:'ctOut',tk:'tkOut',sm:'smOut'};
@@ -3247,10 +3260,87 @@ function guess(img){ // peu de saturation = dessin au trait
   for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);sat+=mx?(mx-mn)/mx:0;n++;}
   return n&&sat/n<0.12?'line':'flat';
 }
-async function load(file){
-  if(!file)return; if(file.type&&!file.type.startsWith('image/')){msg('Ce fichier n’est pas une image.');return;}
+// ---------- SVG : dessiné comme une image (aucun script ni lien du fichier n'est exécuté) ----------
+async function svgImage(text,crop){
+  if(typeof text!=='string'||text.length>5e6) return null;
+  const doc=new DOMParser().parseFromString(text,'image/svg+xml'), root=doc.documentElement;
+  if(!root||root.localName!=='svg'||doc.getElementsByTagName('parsererror').length) return null;
+  for(const el of [...root.querySelectorAll('script,foreignObject')]) el.remove(); // inutiles au dessin, et foreignObject bloquerait la lecture des pixels
+  const vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  let W=vb.length===4&&vb[2]>0?vb[2]:parseFloat(root.getAttribute('width')), H=vb.length===4&&vb[3]>0?vb[3]:parseFloat(root.getAttribute('height'));
+  if(!(W>0&&H>0)){ W=H=2048; } if(vb.length!==4) root.setAttribute('viewBox','0 0 '+W+' '+H);
+  const k=2048/Math.max(W,H), PW=Math.max(1,Math.round(W*k)), PH=Math.max(1,Math.round(H*k));
+  root.setAttribute('width',PW); root.setAttribute('height',PH);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'}));
+  try{ const img=new Image(); img.src=url; await img.decode();
+    const [cx,cy,cw,ch]=crop&&Math.abs(W/H-1)<0.02?crop:[0,0,1,1]; // l'IA rend la toile carrée de 2048 : on reprend la zone de l'image
+    const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(PW*cw)); c.height=Math.max(1,Math.round(PH*ch));
+    c.getContext('2d').drawImage(img,-cx*PW,-cy*PH,PW,PH); return c;
+  }catch{ return null; } finally{ URL.revokeObjectURL(url); }
+}
+// ---------- Nettoyage IA : Unlimited-SVG (Baidu, licence MIT), démo officielle sur Hugging Face ----------
+// Adresse fixe, délais et tailles bornés, 4 reprises au plus (le quota Hugging Face n'est jamais vidé en boucle).
+const IA={url:'https://baidu-unlimited-svg.hf.space', tokens:4096, takes:4, cache:new Map(), ctl:null};
+const hfTok=()=>{ try{ const t=localStorage.getItem('brodapix-hf')||''; return /^hf_[A-Za-z0-9]{20,100}$/.test(t)?t:''; }catch{ return ''; } };
+function hfShow(){ $('hfState').textContent=hfTok()?'enregistré':'aucun'; $('hfTok').value=''; }
+$('hfSave').addEventListener('click',()=>{ const t=$('hfTok').value.trim(); if(!/^hf_[A-Za-z0-9]{20,100}$/.test(t)){ iaSay('Jeton invalide : il commence par hf_ et ne contient que des lettres et des chiffres.'); return; } try{ localStorage.setItem('brodapix-hf',t); }catch{} hfShow(); iaSay('Jeton gardé sur cet appareil.'); });
+$('hfDel').addEventListener('click',()=>{ try{ localStorage.removeItem('brodapix-hf'); }catch{} hfShow(); iaSay('Jeton oublié.'); });
+function iaSay(t){ $('iaNote').textContent=t; $('iaNote').hidden=!t; }
+async function iaSvg(img,ctl){
+  // toile carrée de 2048 px, image centrée sur gris moyen (recette officielle du modèle)
+  const N=2048, sc=Math.min(N/img.width,N/img.height), w=Math.round(img.width*sc), h=Math.round(img.height*sc);
+  const flat=document.createElement('canvas'); flat.width=img.width; flat.height=img.height; const f=flat.getContext('2d'); f.fillStyle='#fff'; f.fillRect(0,0,img.width,img.height); f.drawImage(img,0,0);
+  const c=document.createElement('canvas'); c.width=N; c.height=N; const g=c.getContext('2d'); g.fillStyle='#7f7f7f'; g.fillRect(0,0,N,N); g.drawImage(flat,Math.round((N-w)/2),Math.round((N-h)/2),w,h);
+  const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
+  const tok=hfTok(), auth=tok?{Authorization:'Bearer '+tok}:{};
+  const call=async(u,o)=>{ const r=await fetch(IA.url+u,{...o,signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer'}); if(r.status===401||r.status===403) throw new Error('jeton'); if(r.status===429) throw new Error('quota'); if(!r.ok) throw new Error('http'); return r; };
+  const up=await (await call('/upload',{method:'POST',body:jpg,headers:auth})).json();
+  if(!up||typeof up.path!=='string'||up.path.length>300) throw new Error('http');
+  let raw='';
+  for(let take=1;take<=IA.takes;take++){
+    const ev=await (await call('/gradio_api/call/v2/generate',{method:'POST',headers:{'Content-Type':'application/json',...auth},body:JSON.stringify({image_path:up.path,temperature:0,max_tokens:IA.tokens,partial_svg:take>1?raw:''})})).json();
+    if(!ev||typeof ev.event_id!=='string'||!/^[\w-]{1,80}$/.test(ev.event_id)) throw new Error('http');
+    const res=await call('/gradio_api/call/v2/generate/'+ev.event_id,{headers:{Accept:'text/event-stream',...auth}});
+    const rd=res.body.getReader(), dec=new TextDecoder(); let buf='', got='', end=false, last=Date.now();
+    const dog=setInterval(()=>{ if(Date.now()-last>(got?60e3:480e3)){ IA.late=true; ctl.abort(); } },5e3); // silence trop longue : abandon
+    try{ while(!end){ const {value,done}=await rd.read(); if(done) break; last=Date.now(); buf+=dec.decode(value,{stream:true});
+        let i; while((i=buf.indexOf('\n'))>=0){ const line=buf.slice(0,i).replace(/\r$/,''); buf=buf.slice(i+1); if(!line.startsWith('data:')) continue;
+          let p; try{ const a=JSON.parse(line.slice(5).trim()); p=JSON.parse(Array.isArray(a)?a[0]:a); }catch{ continue; } if(!p||typeof p!=='object') continue;
+          if(typeof p.add==='string'){ if(p.add.includes('<svg')&&raw.includes('<svg')&&got.length<400){ raw=''; got=''; } raw+=p.add; got+=p.add; if(raw.length>3e6) throw new Error('gros'); busy(true,'Redessin par l’IA… '+Math.round(raw.length/1000)+' ko'); }
+          if(p.error){ throw new Error(/quota/i.test(String(p.error))?'quota':'ia'); }
+          if(p.done){ end=true; break; } } }
+    } finally{ clearInterval(dog); rd.cancel().catch(()=>{}); }
+    const a=raw.indexOf('<svg'), b=raw.lastIndexOf('</svg>'); if(a>=0&&b>a) return raw.slice(a,b+6);
+    if(!got) throw new Error('ia');
+  }
+  throw new Error('complexe');
+}
+const IA_ERR={jeton:'Jeton Hugging Face refusé.',quota:'Quota IA de Hugging Face épuisé pour aujourd’hui.',complexe:'Dessin trop complexe pour l’IA.',gros:'Réponse de l’IA trop lourde.',http:'L’IA de Hugging Face ne répond pas correctement.',ia:'L’IA n’a pas pu redessiner cette image.'};
+async function iaRun(img,file){
+  const key=file.name+'|'+file.size+'|'+file.lastModified; let svg=IA.cache.get(key);
+  if(!svg){ const ctl=IA.ctl=new AbortController(); IA.late=false; $('iaBar').hidden=false; $('iaStop').hidden=false; $('iaOrig').hidden=true; iaSay('L’IA redessine l’image. Cela prend de 30 secondes à quelques minutes.'); busy(true,'Redessin par l’IA…');
+    try{ svg=await iaSvg(img,ctl); }
+    catch(e){ busy(false); $('iaBar').hidden=true; iaSay((IA.late?'L’IA n’a pas répondu à temps.':ctl.signal.aborted?'IA arrêtée.':(IA_ERR[e&&e.message]||'Hugging Face injoignable.'))+' Image traitée sans l’IA.'); return null; }
+    finally{ IA.ctl=null; }
+    busy(false); IA.cache.set(key,svg); if(IA.cache.size>8) IA.cache.delete(IA.cache.keys().next().value); }
+  const N=2048, sc=Math.min(N/img.width,N/img.height), w=Math.round(img.width*sc), h=Math.round(img.height*sc);
+  const out=await svgImage(svg,[(N-w)/2/N,(N-h)/2/N,w/N,h/N]);
+  $('iaBar').hidden=!out; $('iaStop').hidden=true; $('iaOrig').hidden=!out;
+  iaSay(out?'Image redessinée par l’IA. Compare avec ton image : l’IA peut déformer une forme ou un texte.':'Réponse de l’IA illisible. Image traitée sans l’IA.');
+  return out;
+}
+$('iaStop').addEventListener('click',()=>{ if(IA.ctl) IA.ctl.abort(); });
+$('iaOrig').addEventListener('click',()=>{ if(S.file) load(S.file,true); });
+hfShow();
+async function load(file,noIA){
+  if(!file)return; const isSvg=file.type==='image/svg+xml'||/\.svg$/i.test(file.name||'');
+  if(file.type&&!file.type.startsWith('image/')&&!isSvg){msg('Ce fichier n’est pas une image.');return;}
   if(file.size>25e6){msg('Image trop lourde (25 Mo max).');return;}
-  let bmp; try{ try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch{ bmp=await createImageBitmap(file); } }catch{ msg('Image illisible sur cet appareil. Essaie une capture d’écran de l’image ou un PNG.'); return; }
+  if(IA.ctl) IA.ctl.abort(); S.file=file; iaSay(''); $('iaBar').hidden=true;
+  let bmp;
+  if(isSvg){ bmp=await svgImage(await file.text().catch(()=>''),null); if(!bmp){ msg('SVG illisible sur cet appareil.'); return; } }
+  else{ try{ try{ bmp=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch{ bmp=await createImageBitmap(file); } }catch{ msg('Image illisible sur cet appareil. Essaie une capture d’écran de l’image ou un PNG.'); return; }
+    if($('ia').checked&&!noIA){ const r=await iaRun(bmp,file); if(r) bmp=r; } }
   const m=Math.max(bmp.width,bmp.height);
   if(m>2400){const k=2400/m,c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);S.img=c;} else S.img=bmp;
   const md=guess(S.img); setMode(md); $('modeHint').textContent=md==='line'?'Détecté : dessin en noir et blanc.':'Détecté : image en couleur.';
